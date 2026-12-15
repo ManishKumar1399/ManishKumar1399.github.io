@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectIcon from '../../components/icons/ProjectIcon.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await project.render();
+
+const sourceLabel: Record<typeof project.data.sourceStatus, string> = {
+  public: 'Source: public repo (linked below)',
+  'pending-review': 'Source: private, pending a pre-publication review',
+  unconfirmed: 'Source: a matching public repo exists but is not yet confirmed',
+};
+---
+<BaseLayout
+  title={`${project.data.title} — Manish Kumar`}
+  description={project.data.summary}
+  ogType="article"
+>
+  <article class="section prose">
+    <a class="back-link" href="/#projects">← Back to projects</a>
+    <div class="card__icon">
+      <ProjectIcon project={project.slug as 'job-explorer' | 'oms' | 'cyclemate'} />
+    </div>
+    <p class="section__eyebrow">Project</p>
+    <h1>{project.data.title}</h1>
+    <ul class="tag-row">
+      {project.data.stack.map((item: string) => <li class="tag">{item}</li>)}
+    </ul>
+    <p class="card__source">{sourceLabel[project.data.sourceStatus]}</p>
+    <Content />
+    {project.data.repoUrl && (
+      <p><a href={project.data.repoUrl}>View source on GitHub →</a></p>
+    )}
+  </article>
+</BaseLayout>

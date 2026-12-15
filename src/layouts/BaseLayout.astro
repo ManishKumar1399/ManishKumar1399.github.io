@@ -1,0 +1,82 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  includePersonSchema?: boolean;
+}
+
+const { title, description, ogType = 'website', includePersonSchema = false } = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Manish Kumar',
+  jobTitle: 'Backend Software Engineer',
+  url: Astro.site?.toString(),
+  sameAs: [
+    'https://github.com/ManishKumar1399',
+    'https://www.linkedin.com/in/manish-s-kumar/',
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:type" content={ogType} />
+    <meta name="twitter:card" content="summary" />
+
+    {includePersonSchema && (
+      <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    )}
+
+    <!--
+      Theme init: runs synchronously, before first paint, so there is no
+      flash of the wrong theme. This is the one justified exception to
+      "no blocking inline script" on this otherwise-static site. It only
+      ever reads a stored preference or the OS media query and sets one
+      attribute — it renders nothing and fetches nothing.
+    -->
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          /* localStorage/matchMedia unavailable — leave the light default in place */
+        }
+      })();
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+    <a class="back-to-top" href="#top" aria-label="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </a>
+    <script src="/scripts/interactions.js" defer></script>
+  </body>
+</html>

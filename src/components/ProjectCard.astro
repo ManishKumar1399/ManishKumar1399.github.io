@@ -1,0 +1,37 @@
+---
+import ProjectIcon from './icons/ProjectIcon.astro';
+
+interface Props {
+  slug: string;
+  title: string;
+  summary: string;
+  stack: string[];
+  sourceStatus: 'public' | 'pending-review' | 'unconfirmed';
+}
+const { slug, title, summary, stack, sourceStatus } = Astro.props;
+
+// Cap visible tags (UX audit §5) so a 9-item stack doesn't out-weigh the
+// one-line summary on the card; the full list is still on the detail page.
+const VISIBLE_TAGS = 5;
+const visibleStack = stack.slice(0, VISIBLE_TAGS);
+const remaining = stack.length - visibleStack.length;
+
+const sourceLabel: Record<Props['sourceStatus'], string> = {
+  public: 'Source: public repo',
+  'pending-review': 'Source: pending review',
+  unconfirmed: 'Source: unconfirmed',
+};
+---
+<article class="card">
+  <div class="card__icon">
+    <ProjectIcon project={slug as 'job-explorer' | 'oms' | 'cyclemate'} />
+  </div>
+  <h3><a href={`/projects/${slug}`}>{title}</a></h3>
+  <p>{summary}</p>
+  <ul class="tag-row">
+    {visibleStack.map((item) => <li class="tag">{item}</li>)}
+    {remaining > 0 && <li class="tag--more">+{remaining} more</li>}
+  </ul>
+  <p class="card__source">{sourceLabel[sourceStatus]}</p>
+  <a class="card__link" href={`/projects/${slug}`}>Read the write-up →</a>
+</article>

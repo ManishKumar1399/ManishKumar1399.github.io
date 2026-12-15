@@ -1,0 +1,28 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment
+.env
+.env.production
+
+
+# editor
+.vscode/
+.DS_Store
+
+# test output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# internal planning/process documents (never meant for the public site or repo;
+# kept on disk per the mission's "do not delete existing research reports" rule)
+research/

@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SkillGroup from '../components/SkillGroup.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+// Skill tiers mirror the person's own skills.toml evidence tiers exactly
+// (research/MANISH-CAREER-CONTENT-INVENTORY.md §4). Items with NO recorded
+// evidence (Java EE, Spring Cloud, Spring MVC, Hibernate/JPA, Protocol
+// Buffers, SQL Server) are deliberately excluded, not listed as "familiar with."
+//
+// `glyph`/`emphasis` only change presentation (Graphics Direction §4 /
+// UX audit §7) — they add no skill, remove no skill, and reorder nothing.
+// The Supporting tier alone gets `subgroups` instead of a flat `skills`
+// array, purely to make its 17 heterogeneous items scannable; the item list
+// and every name in it is unchanged from before.
+const skillTiers = [
+  { label: 'Core', glyph: 'core' as const, emphasis: true, skills: ['Java', 'Spring Boot', 'Microservices', 'Distributed Systems'] },
+  { label: 'Strong', glyph: 'strong' as const, emphasis: true, skills: ['gRPC', 'Kafka', 'Spark Streaming', 'Elasticsearch'] },
+  {
+    label: 'Supporting',
+    glyph: 'supporting' as const,
+    subgroups: [
+      { label: 'Data', skills: ['REST APIs', 'PostgreSQL', 'MySQL', 'Redis', 'AWS (EC2, S3, RDS)', 'JDBC'] },
+      { label: 'Ops', skills: ['Docker', 'CI/CD', 'Jenkins', 'GitLab CI/CD', 'Splunk', 'Kibana'] },
+      { label: 'Other', skills: ['Git', 'Agile/Scrum', 'JavaScript', 'React', 'JUnit', 'Maven'] },
+    ],
+  },
+  { label: 'Cloud operations (current role)', glyph: 'cloud' as const, skills: ['Kubernetes', 'Helm', 'Argo CD', 'GCP', 'NATS JetStream', 'Grafana'] },
+  { label: 'Used in personal projects', glyph: 'project' as const, skills: ['JWT', 'Event-Driven Architecture', 'CQRS', 'Change Data Capture', 'Debezium', 'Go'] },
+];
+---
+<BaseLayout
+  title="Manish Kumar — Backend Software Engineer"
+  description="Backend software engineer specializing in Java, Spring Boot, microservices, and distributed systems. Six years of experience across fintech-adjacent and enterprise backend engineering."
+  includePersonSchema
+>
+  <section class="hero">
+    <div class="hero__layout">
+      <div class="hero__copy">
+        <p class="section__eyebrow">Backend Software Engineer</p>
+        <h1>Manish Kumar</h1>
+        <p class="hero__tagline">Java · Spring Boot · Microservices · Distributed Systems</p>
+        <p>
+          Backend software engineer with six years of experience building Java and Spring Boot
+          services, with a focus on microservices, distributed systems, and event-driven
+          architectures. Currently a Senior Software Engineer at Calix in Bangalore, India.
+        </p>
+        <div class="hero__actions">
+          <a class="button button--primary" href="/#projects">View projects</a>
+          <a class="button button--primary" href="/resume">Resume</a>
+          <a class="button button--secondary" href="https://github.com/ManishKumar1399">GitHub</a>
+          <a class="button button--secondary" href="https://www.linkedin.com/in/manish-s-kumar/">LinkedIn</a>
+        </div>
+      </div>
+      <div class="hero__graphic">
+        <!--
+          Generic node/edge graph (Graphics Direction §1): illustrates the
+          hero copy's own words — "microservices," "distributed systems" —
+          as an abstract shape. No specific system, node count, or topology
+          is depicted; it is not a diagram of any real service.
+        -->
+        <svg viewBox="0 0 560 360" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="var(--color-border)" stroke-width="1.5">
+            <line x1="90" y1="70" x2="260" y2="140" />
+            <line x1="260" y1="140" x2="440" y2="90" />
+            <line x1="260" y1="140" x2="230" y2="280" />
+            <line x1="230" y1="280" x2="420" y2="300" />
+            <line x1="90" y1="70" x2="120" y2="220" />
+          </g>
+          <g class="hg-edges-active" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 7">
+            <line x1="260" y1="140" x2="440" y2="90" />
+            <line x1="230" y1="280" x2="420" y2="300" />
+          </g>
+          <g stroke="var(--color-accent)" stroke-width="1.5" fill="var(--color-bg-raised)">
+            <circle cx="90" cy="70" r="7" />
+            <circle cx="260" cy="140" r="10" fill="var(--color-accent)" />
+            <circle cx="440" cy="90" r="6" />
+            <circle cx="230" cy="280" r="8" />
+            <circle cx="420" cy="300" r="6" />
+            <circle cx="120" cy="220" r="5" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="section">
+    <p class="section__eyebrow">About</p>
+    <h2>About</h2>
+    <p>
+      Manish is a backend software engineer with six years of experience (since July 2021)
+      building Java and Spring Boot services, with a focus on microservices, distributed
+      systems, and event-driven architectures using Kafka and related streaming tools.
+    </p>
+    <p>
+      He currently works as a Senior Software Engineer at Calix in Bangalore, India, on
+      backend services for a cloud-based device-management platform, including Kubernetes-based
+      deployments, CI/CD pipelines, and service observability. Earlier roles at William O'Neil
+      India and Newgen Software covered financial-data systems and banking-workflow automation
+      respectively.
+    </p>
+  </section>
+
+  <section id="experience" class="section">
+    <p class="section__eyebrow">Experience</p>
+    <h2>Experience</h2>
+
+    <details class="experience-item" open>
+      <summary>
+        <div class="experience-item__head">
+          <h3 class="experience-item__role">Senior Software Engineer · Calix</h3>
+          <span class="experience-item__meta">Bangalore, India · Mar 2026 – Present</span>
+        </div>
+        <p class="experience-item__teaser">Deploys and releases services through Kubernetes, Helm charts, and Argo CD.</p>
+      </summary>
+      <ul>
+        <li>Builds backend services for Calix's cloud-based device-management platform.</li>
+        <li>Modifies CI/CD pipelines (Jenkins, GitLab CI) and runs builds and automated tests across multiple repositories.</li>
+        <li>Deploys and releases services through Kubernetes, Helm charts, and Argo CD.</li>
+        <li>Uses NATS JetStream for service messaging and Grafana for observability and troubleshooting.</li>
+        <li>Works hands-on in a GCP cloud environment; collaborates via Git, pull requests, and Jira across multiple repositories in an Agile/Scrum process.</li>
+      </ul>
+      <p class="note-pending">Specific feature names and internal project details are withheld pending approval — see the Content Verification report.</p>
+    </details>
+
+    <details class="experience-item" open>
+      <summary>
+        <div class="experience-item__head">
+          <h3 class="experience-item__role">Software Developer · William O'Neil India</h3>
+          <span class="experience-item__meta">Bangalore, India · Jul 2023 – Mar 2026</span>
+        </div>
+        <p class="experience-item__teaser">Built gRPC-based communication across distributed services, including a real-time, Kafka/Spark-Streaming price-alerting system.</p>
+      </summary>
+      <ul>
+        <li>Developed Java and Spring Boot microservices for financial and market-data products.</li>
+        <li>Built gRPC-based communication across distributed services.</li>
+        <li>Built a real-time price-alerting system using Kafka and Spark Streaming.</li>
+        <li>Migrated financial-data search from SQL Server (SSMS) to Elasticsearch.</li>
+      </ul>
+    </details>
+
+    <details class="experience-item">
+      <summary>
+        <div class="experience-item__head">
+          <h3 class="experience-item__role">Software Developer · Newgen Software</h3>
+          <span class="experience-item__meta">Noida, India · Jul 2021 – Jul 2023</span>
+        </div>
+        <p class="experience-item__teaser">Automated the Joint Account Opening workflow for a tier-1 bank, managing a 3-person development team.</p>
+      </summary>
+      <ul>
+        <li>Automated the Joint Account Opening workflow for a tier-1 bank, managing a 3-person development team.</li>
+        <li>Delivered a Loan Origination System for a leading Nairobi bank.</li>
+        <li>Developed a secure Excel calculation feature using Kendo UI and Core Banking APIs.</li>
+        <li>Received the Pinnacle Award from Newgen Software.</li>
+      </ul>
+    </details>
+
+    <details class="experience-item">
+      <summary>
+        <div class="experience-item__head">
+          <h3 class="experience-item__role">Research Intern · IIT Indore</h3>
+          <span class="experience-item__meta">Indore, India · Dec 2019 – Jan 2020</span>
+        </div>
+        <p class="experience-item__teaser">Modelled thermal-management systems in MATLAB for military-vehicle applications.</p>
+      </summary>
+      <ul>
+        <li>Modelled thermal-management systems in MATLAB for military-vehicle applications, designing PCM-based solutions to maintain engine temperature after shutdown.</li>
+        <li>Published research with Springer from this internship.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="projects" class="section">
+    <p class="section__eyebrow">Selected projects</p>
+    <h2>Projects</h2>
+    <div class="card-grid">
+      {projects.map((project) => (
+        <ProjectCard
+          slug={project.slug}
+          title={project.data.title}
+          summary={project.data.summary}
+          stack={project.data.stack}
+          sourceStatus={project.data.sourceStatus}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section id="skills" class="section">
+    <p class="section__eyebrow">Technical skills</p>
+    <h2>Technical skills</h2>
+    <p>Grouped by where the evidence actually is, not by self-rating.</p>
+    <div class="skill-groups">
+      {skillTiers.map((tier) => (
+        <SkillGroup
+          label={tier.label}
+          glyph={tier.glyph}
+          emphasis={'emphasis' in tier ? tier.emphasis : false}
+          skills={'skills' in tier ? tier.skills : undefined}
+          subgroups={'subgroups' in tier ? tier.subgroups : undefined}
+        />
+      ))}
+    </div>
+  </section>
+
+  <section id="education" class="section">
+    <p class="section__eyebrow">Education</p>
+    <h2>Education</h2>
+    <p>
+      <strong>Bachelor of Technology in Engineering</strong><br />
+      Samrat Ashok Technological Institute, Madhya Pradesh, India · Aug 2017 – Jun 2021
+    </p>
+  </section>
+
+  <section id="contact" class="section">
+    <p class="section__eyebrow">Contact</p>
+    <h2>Contact</h2>
+    <p>The best ways to reach Manish are LinkedIn or GitHub.</p>
+    <ul class="contact-list">
+      <li><a href="https://www.linkedin.com/in/manish-s-kumar/">LinkedIn</a></li>
+      <li><a href="https://github.com/ManishKumar1399">GitHub</a></li>
+    </ul>
+  </section>
+</BaseLayout>

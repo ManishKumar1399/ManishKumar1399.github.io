@@ -1,0 +1,604 @@
+/* Design tokens — research/MANISH-PORTFOLIO-DESIGN-DIRECTIONS.md:
+   Direction 2 (modern technical) executed with Direction 1's restraint.
+   Neutral background, one accent colour, no gradients. */
+:root {
+  --color-bg: #faf9f6;
+  --color-bg-raised: #ffffff;
+  --color-text: #1a1a1a;
+  --color-text-muted: #55606b;
+  --color-border: #e3e1db;
+  --color-accent: #2f5aa8;
+  --color-accent-contrast: #ffffff;
+  --color-focus: #b5451b;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 5rem;
+
+  --measure: 70ch;
+  --radius: 10px;
+
+  /* Sticky header height + a comfortable gap, used by scroll-margin-top below
+     so an in-page jump (nav click or a direct #hash URL) never lands a
+     heading under the header. Two states only, because the header only
+     actually has two distinct heights: a single row (name + nav inline,
+     width ≥ 641px) and a stacked row (name above a non-wrapping, scrollable
+     nav, width ≤ 640px — see the nav rules further down). Confirmed via the
+     live build at 320/360/768/1280px, not guessed: the ≥641px row is a
+     constant 61px (identical at 768px and 1280px), so 76px gives a 15px
+     reading gap. */
+  --header-h: 76px;
+
+  --reveal-distance: 12px;
+}
+
+/* Phase 4 — dark palette, same token names, applied via [data-theme="dark"] on
+   <html> (set by theme.js before first paint; see BaseLayout.astro's inline
+   script). Every component below reads these tokens, never a literal hex, so
+   nothing needs a separate dark rule of its own. research/MANISH-PORTFOLIO-PHASE-4-DESIGN-SPEC.md */
+:root[data-theme="dark"] {
+  --color-bg: #12161c;
+  --color-bg-raised: #1b212b;
+  --color-text: #e8e6e1;
+  --color-text-muted: #9aa5b1;
+  --color-border: #2a313c;
+  --color-accent: #7aa2e0;
+  --color-accent-contrast: #0b1117;
+  --color-focus: #e2906a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Accessibility fix (UX audit §9.1): smooth scrolling and hover/reveal motion
+   are opt-in by the browser/OS signal, not unconditional. A visitor who has
+   set "reduce motion" gets instant scrolling and no transitions anywhere. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0 0 var(--space-2) 0;
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem); }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+h3 { font-size: 1.2rem; }
+
+p { margin: 0 0 var(--space-2) 0; max-width: var(--measure); }
+
+a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+/* Visible, deliberate focus state on every focusable element */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  padding: var(--space-1) var(--space-2);
+  z-index: 100;
+  text-decoration: none;
+  border-radius: 0 0 var(--radius) 0;
+}
+.skip-link:focus { left: 0; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--color-border);
+  z-index: 10;
+}
+
+/* Scroll-progress bar: a direct, 1:1 reflection of scroll position, not an
+   autonomous animation — it has no transition of its own, so it needs no
+   prefers-reduced-motion guard (there is nothing to disable; it simply
+   tracks scrollY). Decorative only. */
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0%;
+  background: var(--color-accent);
+}
+
+.site-header__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.site-header__name {
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--color-text);
+  font-size: 1.05rem;
+}
+.site-header__controls { display: flex; align-items: center; gap: var(--space-2); }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.theme-toggle svg { width: 1.05rem; height: 1.05rem; }
+/* Shown only once theme.js has run and set data-theme; avoids a mismatched
+   icon flash. No-JS visitors never see a toggle they couldn't use anyway. */
+.theme-toggle { display: none; }
+html[data-theme] .theme-toggle { display: inline-flex; }
+.theme-toggle .icon-sun { display: none; }
+html[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+.site-nav {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav a {
+  position: relative;
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding-bottom: 2px;
+}
+.site-nav a:hover { color: var(--color-accent); text-decoration: underline; }
+/* Active-section indicator (UX audit §10a): progressive enhancement only —
+   nav-observer.js adds aria-current="true" to whichever link matches the
+   section currently in view. Without JS, every link is a plain, fully
+   functional anchor with no indicator — nothing is removed or hidden. */
+.site-nav a[aria-current="true"] {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+.site-nav a[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--color-accent);
+}
+
+main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
+
+.section,
+.hero {
+  scroll-margin-top: var(--header-h);
+}
+.section { padding: var(--space-6) 0; border-top: 1px solid var(--color-border); }
+.section:first-of-type { border-top: none; }
+.section__eyebrow {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+  padding-top: var(--space-2);
+}
+/* Decorative accent tick (Graphics Direction §6.1) — purely ornamental,
+   reinforces the eyebrow/heading rhythm already present on every section. */
+.section__eyebrow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 2px;
+  background: var(--color-accent);
+}
+/* Small node-bullet before each section's own h2 (Graphics Direction §6.2),
+   echoing the hero graphic's node shape so the page reads as one designed
+   system. Hero's h1 is deliberately excluded — it already leads with the
+   full hero graphic. */
+.section > h2 {
+  position: relative;
+  padding-left: 1.1em;
+}
+.section > h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  width: 9px;
+  height: 9px;
+  background: var(--color-accent);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+}
+
+.hero { padding: var(--space-6) 0 var(--space-5); }
+.hero__layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: center;
+}
+.hero__copy { flex: 1 1 auto; min-width: 0; }
+.hero__graphic {
+  flex: 0 0 auto;
+  width: min(100%, 360px);
+}
+.hero__graphic svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero__graphic .hg-edges-active { animation: hg-flow 2.4s linear infinite; }
+}
+@keyframes hg-flow { to { stroke-dashoffset: -22; } }
+@media (min-width: 900px) {
+  .hero__layout { flex-direction: row; align-items: center; }
+  .hero__graphic { width: 400px; }
+}
+.hero__tagline {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+  font-size: 1rem;
+  margin-bottom: var(--space-2);
+}
+.hero__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+
+.button {
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 600;
+  border: 1px solid var(--color-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
+}
+.button--primary { background: var(--color-accent); color: var(--color-accent-contrast); border-color: var(--color-accent); }
+.button--primary:hover { background: color-mix(in srgb, var(--color-accent) 85%, black); }
+.button--secondary { background: var(--color-bg-raised); color: var(--color-text); }
+.button--secondary:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.tag-row { display: flex; gap: var(--space-1); flex-wrap: wrap; list-style: none; padding: 0; margin: var(--space-1) 0; }
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+}
+
+/* Same fixed-column + last-child-span technique already used for
+   .skill-groups (and for the same reason: auto-fit leaves an orphan card
+   alone on its own row at in-between widths). With exactly 3 cards: 2
+   columns strands the 3rd alone (fixed by spanning it); 3 columns fits
+   evenly (so the span is reset to 1, not inherited from the 2-column tier). */
+.card-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+@media (min-width: 641px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-grid > :last-child { grid-column: span 2; }
+}
+@media (min-width: 1000px) {
+  .card-grid { grid-template-columns: repeat(3, 1fr); }
+  .card-grid > :last-child { grid-column: span 1; }
+}
+.card {
+  position: relative;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform 120ms ease, box-shadow 120ms ease; }
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+.card__icon { margin-bottom: var(--space-2); color: var(--color-accent); }
+.card h3 { margin-bottom: var(--space-1); }
+/* Stretched-link pattern (UX audit §9.4): the title link's hit area covers
+   the whole card, so the card's hover affordance matches its real touch
+   target. card__link stays the visible, explicit call to action; both
+   point at the same URL, so nothing changes about where a click goes. */
+.card h3 a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+.card h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.card h3 a:hover { color: var(--color-accent); text-decoration: underline; }
+.card__link {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+.tag--more {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  padding: 0.2em 0.1em;
+}
+.card__source {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0 0;
+}
+
+/* Timeline connector (Graphics Direction §5): purely decorative continuity,
+   not a scaled time axis — dot spacing follows normal document flow, never
+   proportional to real elapsed duration (each item's height varies when
+   opened/closed, so a scaled axis would be false precision). */
+#experience { position: relative; }
+.experience-item {
+  position: relative;
+  margin-bottom: var(--space-3);
+  padding-left: 1.6rem;
+}
+.experience-item::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.5rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-bg-raised);
+  border: 2px solid var(--color-accent);
+}
+.experience-item:first-of-type::before {
+  box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px var(--color-accent);
+}
+.experience-item::after {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 1.5rem;
+  bottom: -1rem;
+  width: 2px;
+  background: var(--color-border);
+}
+.experience-item:last-of-type::after { display: none; }
+
+.experience-item__head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1); align-items: baseline; }
+.experience-item__role { font-weight: 700; font-size: 1rem; margin: 0; }
+.experience-item__meta { color: var(--color-text-muted); font-size: 0.9rem; font-family: var(--font-mono); }
+.experience-item__teaser {
+  margin: 0.4em 0 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+}
+.experience-item ul { margin: var(--space-1) 0 0 1.1em; padding: 0; }
+.experience-item li { margin-bottom: 0.4em; }
+
+details.experience-item summary { cursor: pointer; list-style: none; }
+details.experience-item summary::-webkit-details-marker { display: none; }
+details.experience-item summary::after {
+  content: "+ details";
+  float: right;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+details[open].experience-item summary::after { content: "− hide"; }
+
+/* Fixed (not auto-fit) column counts per breakpoint, with the last of the 5
+   groups spanning the remaining columns when it would otherwise be left
+   alone on its own row with empty space beside it. auto-fit can't do this
+   reliably (it collapses unused tracks rather than stretching the last
+   item), so the column count has to be known, not fluid. */
+.skill-groups { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+.skill-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.85rem;
+}
+.skill-group__glyph { color: var(--color-accent); flex-shrink: 0; }
+.skill-group__glyph svg { display: block; width: 14px; height: 14px; }
+/* Core/Strong tiers get a faint accent-tinted pill fill (Graphics Direction
+   §4) — no progress bar, star rating or percentage: those would fabricate a
+   proficiency score the underlying data doesn't have. This only makes the
+   existing tier ranking a little more scannable. */
+.skill-group--emphasis .tag {
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-raised));
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+}
+/* Sub-grouped tag rows (Supporting tier only) — a muted mono run-in label
+   before each sub-row, reusing the existing eyebrow/metadata visual
+   language rather than inventing a new one. */
+.skill-subgroup { margin-top: var(--space-1); }
+.skill-subgroup__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.3em;
+}
+
+.contact-list { display: flex; gap: var(--space-3); flex-wrap: wrap; list-style: none; padding: 0; margin-top: var(--space-2); }
+.contact-list a { font-weight: 600; }
+.contact-list li { display: flex; align-items: center; gap: 0.4em; }
+/* Copy-to-clipboard: hidden until copy.js confirms navigator.clipboard
+   exists and shows it — without JS the plain link above is already fully
+   functional, so there is nothing for a no-JS visitor to miss. */
+.copy-button {
+  display: none;
+  padding: 0.1em 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.copy-button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.copy-button.is-ready { display: inline-block; }
+
+/* Reveal-on-scroll: nav-observer.js adds `.reveal` itself, right before it
+   starts observing — sections are never opacity:0 in the server-rendered
+   HTML, so a visitor with JS disabled (or a script error) simply sees every
+   section fully visible immediately, exactly as before this was added. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition: opacity 500ms ease, transform 500ms ease;
+  }
+  .reveal.is-visible { opacity: 1; transform: none; }
+}
+
+.back-to-top {
+  position: fixed;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  z-index: 5;
+}
+.back-to-top:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.back-to-top svg { width: 1.1rem; height: 1.1rem; }
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.site-footer__inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+
+.note-pending {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: 6px;
+  padding: 0.1em 0.5em;
+  margin-left: 0.4em;
+}
+
+.prose :where(h2, h3) { margin-top: var(--space-4); }
+.back-link { display: inline-block; margin-bottom: var(--space-3); font-family: var(--font-mono); font-size: 0.9rem; }
+
+/* min-width only, cascading (not min+max paired ranges): a paired
+   `max-width:999px`/`min-width:1000px` boundary leaves a fractional-pixel
+   gap (e.g. an actual viewport of ~999.3px, from scrollbar/DPR rounding,
+   matches neither query and silently falls back to the unscoped 1-column
+   base rule). Two min-width-only rules can't produce that gap: every width
+   ≥641px matches the first; ≥1000px also matches the second, which wins by
+   source order. Confirmed against the live build at 768/999.3/1000/1280px. */
+@media (min-width: 641px) {
+  .skill-groups { grid-template-columns: repeat(2, 1fr); }
+  .skill-groups > :last-child { grid-column: span 2; }
+}
+
+@media (min-width: 1000px) {
+  .skill-groups { grid-template-columns: repeat(3, 1fr); }
+  .skill-groups > :last-child { grid-column: span 2; }
+}
+
+@media (max-width: 640px) {
+  .section { padding: var(--space-4) 0; }
+  .site-header__inner { flex-direction: column; align-items: flex-start; }
+
+  /* Keep the header's mobile height to exactly ONE extra row (name, then a
+     single non-wrapping nav row that scrolls horizontally if it overflows),
+     instead of letting the nav wrap onto a 2nd internal line (a 3rd header
+     row total). That keeps --header-h below a single, known, testable
+     value at every width ≤640px rather than a range of possible heights. */
+  .site-header__controls { width: 100%; }
+  /* The <nav> element, not the <ul> it contains, is the actual flex child of
+     .site-header__controls — it must be the one that shrinks, or the ul's
+     intrinsic content width pushes the whole header (and the page) wider
+     than the viewport. */
+  .site-header__controls nav {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .site-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px; /* room for the scrollbar without clipping focus rings */
+    /* Edge fade (UX audit §8/10b): signals, without a tap, that more links
+       exist off-screen to the right. mask-image is present-or-absent, never
+       partially broken, so an unsupporting browser just shows the nav as it
+       always has — no fallback state to design for. */
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  }
+  .site-nav li { flex: 0 0 auto; }
+
+  /* Re-measured live at 360px and 390px after Phase 4's header restructure
+     (brand row + nav/toggle row): a constant 120px at both widths, so 135px
+     gives the same 15px reading gap used for the ≥641px row above. */
+  :root { --header-h: 135px; }
+}

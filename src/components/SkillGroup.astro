@@ -1,0 +1,66 @@
+---
+// Tier glyphs are pure abstract pictographs (Graphics Direction §4) echoing
+// the existing tier labels — they add no new claim, only make the already-
+// evidence-based tier ranking a little more scannable. `emphasis` adds a
+// faint accent tint to Core/Strong pills only; no progress bar, star rating
+// or percentage is used anywhere, since none of those exist in the
+// underlying evidence data.
+interface SubGroup {
+  label: string;
+  skills: string[];
+}
+interface Props {
+  label: string;
+  glyph?: 'core' | 'strong' | 'supporting' | 'cloud' | 'project';
+  emphasis?: boolean;
+  skills?: string[];
+  subgroups?: SubGroup[];
+}
+const { label, glyph, emphasis = false, skills, subgroups } = Astro.props;
+---
+<div class={`skill-group${emphasis ? ' skill-group--emphasis' : ''}`}>
+  <h3>
+    {glyph && (
+      <span class="skill-group__glyph" aria-hidden="true">
+        {glyph === 'core' && (
+          <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor" /></svg>
+        )}
+        {glyph === 'strong' && (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M10 2 A8 8 0 0 1 10 18 Z" fill="currentColor" stroke="none" />
+            <circle cx="10" cy="10" r="8" />
+          </svg>
+        )}
+        {glyph === 'supporting' && (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <circle cx="10" cy="10" r="7" />
+          </svg>
+        )}
+        {glyph === 'cloud' && (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M4 10 H16 M10 4 V16 M4 10 L7 7 M4 10 L7 13" />
+          </svg>
+        )}
+        {glyph === 'project' && (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="4" y="4" width="12" height="12" rx="2" />
+          </svg>
+        )}
+      </span>
+    )}
+    {label}
+  </h3>
+  {skills && (
+    <ul class="tag-row">
+      {skills.map((skill) => <li class="tag">{skill}</li>)}
+    </ul>
+  )}
+  {subgroups && subgroups.map((group) => (
+    <div class="skill-subgroup">
+      <span class="skill-subgroup__label">{group.label}</span>
+      <ul class="tag-row">
+        {group.skills.map((skill) => <li class="tag">{skill}</li>)}
+      </ul>
+    </div>
+  ))}
+</div>

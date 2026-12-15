@@ -1,0 +1,70 @@
+---
+// One small icon mark per project (Graphics Direction §3). Each shape is
+// checked against its project's own written content — see the fabrication
+// check in research/MANISH-PORTFOLIO-GRAPHICS-DIRECTION.md §3. No shape here
+// depicts a real UI, dataset, schema, table, topic, map, or route.
+interface Props {
+  project: 'job-explorer' | 'oms' | 'cyclemate';
+}
+const { project } = Astro.props;
+---
+{project === 'job-explorer' && (
+  <svg viewBox="0 0 160 56" width="72" height="26" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="var(--color-accent)" stroke-width="1.6">
+      <circle cx="16" cy="28" r="9" fill="var(--color-bg-raised)" />
+      <path d="M30 28 H46 L60 16 H86 L72 28 L86 40 H60 L46 28 Z" fill="var(--color-bg-raised)" />
+      <circle cx="104" cy="18" r="5" fill="var(--color-accent)" stroke="none" />
+      <circle cx="104" cy="38" r="5" fill="none" stroke-dasharray="2 2" />
+      <g transform="translate(126,16)">
+        <ellipse cx="12" cy="3" rx="12" ry="3.4" fill="var(--color-bg-raised)" />
+        <path d="M0 3 V21 a12 3.4 0 0 0 24 0 V3" fill="var(--color-bg-raised)" />
+        <ellipse cx="12" cy="21" rx="12" ry="3.4" fill="none" />
+      </g>
+    </g>
+  </svg>
+)}
+{project === 'oms' && (
+  <svg viewBox="0 0 150 70" width="72" height="34" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="var(--color-accent)" stroke-width="1.6">
+      <g transform="translate(6,26)">
+        <ellipse cx="11" cy="3" rx="11" ry="3" fill="var(--color-bg-raised)" />
+        <path d="M0 3 V19 a11 3 0 0 0 22 0 V3" fill="var(--color-bg-raised)" />
+        <ellipse cx="11" cy="19" rx="11" ry="3" fill="none" />
+      </g>
+      <path d="M30 35 H70" />
+      <path d="M70 35 L63 31 M70 35 L63 39" />
+      <path d="M22 35 Q50 10 90 12" stroke-dasharray="3 3" />
+      <path d="M90 12 L83 10 M90 12 L85 17" />
+      <g transform="translate(104,2)">
+        <circle cx="9" cy="9" r="7" fill="var(--color-bg-raised)" />
+        <path d="M14.5 14.5 L20 20" />
+      </g>
+    </g>
+  </svg>
+)}
+{project === 'cyclemate' && (
+  <svg viewBox="0 0 150 60" width="72" height="29" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="var(--color-accent)" stroke-width="1.6">
+      <path d="M6 44 Q30 10 54 30 T96 20" stroke="var(--color-border)" />
+      <circle cx="54" cy="30" r="4.5" fill="var(--color-accent)" stroke="none" class="cm-ping" />
+      <g transform="translate(108,6)">
+        <rect x="0" y="2" width="22" height="4" rx="2" />
+        <rect x="0" y="10" width="22" height="4" rx="2" />
+        <rect x="0" y="18" width="22" height="4" rx="2" />
+      </g>
+      <g transform="translate(112,34)">
+        <rect x="0" y="6" width="14" height="10" rx="2" />
+        <path d="M3 6 V4 a4 4 0 0 1 8 0 V6" />
+      </g>
+    </g>
+  </svg>
+)}
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .cm-ping { animation: cm-pulse 2s ease-in-out infinite; }
+  }
+  @keyframes cm-pulse {
+    50% { r: 6; opacity: 0.6; }
+  }
+</style>
