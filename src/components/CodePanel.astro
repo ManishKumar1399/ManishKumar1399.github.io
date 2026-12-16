@@ -1,0 +1,84 @@
+---
+// Real vs. illustrative code framing (Phase 6B Showcase Design Spec §2.2).
+// "Real code" cites a file path and is a verbatim/near-verbatim trim from a
+// confirmed public repo; "Illustrative pseudocode" is a synthetic paraphrase
+// of a cited real mechanism and is labeled as such, never left unmarked. The
+// copy button is appended by public/scripts/interactions.js only when
+// navigator.clipboard exists (same progressive-enhancement pattern already
+// used for the Contact section's "Copy link" buttons) — with no JS, the code
+// is still fully readable, just not copyable with a single click.
+interface Props {
+  kind: 'real' | 'illustrative';
+  filePath?: string;
+  code: string;
+  caption?: string;
+}
+const { kind, filePath, code, caption } = Astro.props;
+---
+<figure class={`code-panel code-panel--${kind}`} data-code-panel>
+  <figcaption class="code-panel__strip">
+    <span class="code-panel__kind">{kind === 'real' ? 'Real code' : 'Illustrative pseudocode'}</span>
+    {filePath && <span class="code-panel__path">{filePath}</span>}
+  </figcaption>
+  <pre class="code-panel__pre"><code>{code}</code></pre>
+  {caption && <p class="code-panel__caption">{caption}</p>}
+</figure>
+
+<style>
+  .code-panel {
+    margin: var(--space-3) 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg-raised);
+    overflow: hidden;
+  }
+  .code-panel__strip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+  .code-panel--real .code-panel__kind { color: var(--color-text-muted); }
+  .code-panel--illustrative .code-panel__kind { color: var(--color-accent); }
+  .code-panel__path {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+  .code-panel__pre {
+    margin: 0;
+    padding: var(--space-2);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .code-panel__caption {
+    margin: 0;
+    padding: 0 var(--space-2) var(--space-2);
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .code-panel__copy-btn {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    margin-left: auto;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-radius: var(--radius);
+    padding: 0.2em 0.6em;
+    cursor: pointer;
+  }
+  .code-panel__copy-btn:hover { border-color: var(--color-accent); }
+
+  /* Phase 7 §9: minimal syntax highlighting, added client-side by
+     public/scripts/code-highlight.js — three token classes, each reusing an
+     existing token (no new color). Plain, unhighlighted text is already
+     fully readable without JS; this only adds color on top of it. */
+  .code-panel__pre :global(.tok-keyword) { color: var(--color-accent); }
+  .code-panel__pre :global(.tok-string) { color: var(--color-focus); }
+  .code-panel__pre :global(.tok-comment) { color: var(--color-text-muted); font-style: italic; }
+</style>

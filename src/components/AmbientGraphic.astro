@@ -1,0 +1,57 @@
+---
+---
+<!--
+  Sitewide ambient background motif (Phase 6B §7, "background graphics and
+  polish"): the same generic node/edge graph language as the homepage hero
+  graphic (src/pages/index.astro), reused rather than inventing a new motif,
+  at a much larger scale and much lower opacity, fixed to one corner behind
+  all page content. Purely decorative: aria-hidden, pointer-events none, no
+  animation (the hero's own animated dashes stay unique to the hero), and it
+  never depicts any specific system or topology — same "generic illustration,
+  not a diagram" rule the hero graphic already documents.
+-->
+<div class="ambient-graphic" aria-hidden="true">
+  <svg viewBox="0 0 560 360" focusable="false">
+    <g fill="none" stroke="var(--color-border)" stroke-width="1.5">
+      <line x1="90" y1="70" x2="260" y2="140" />
+      <line x1="260" y1="140" x2="440" y2="90" />
+      <line x1="260" y1="140" x2="230" y2="280" />
+      <line x1="230" y1="280" x2="420" y2="300" />
+      <line x1="90" y1="70" x2="120" y2="220" />
+      <line x1="440" y1="90" x2="520" y2="200" />
+    </g>
+    <g stroke="var(--color-accent)" stroke-width="1.5" fill="var(--color-bg)">
+      <circle cx="90" cy="70" r="7" />
+      <circle cx="260" cy="140" r="10" />
+      <circle cx="440" cy="90" r="6" />
+      <circle cx="230" cy="280" r="8" />
+      <circle cx="420" cy="300" r="6" />
+      <circle cx="120" cy="220" r="5" />
+      <circle cx="520" cy="200" r="5" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .ambient-graphic {
+    position: fixed;
+    /* Bottom-left, not the hero's own top-right corner (src/pages/index.astro
+       .hero__graphic) — this is a sitewide, persistent watermark, so it must
+       sit somewhere it never competes with a page's own foreground graphic. */
+    bottom: -10vw;
+    left: -12vw;
+    width: min(60vw, 560px);
+    opacity: 0.12;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .ambient-graphic svg { width: 100%; height: auto; display: block; }
+  :root[data-theme="dark"] .ambient-graphic { opacity: 0.18; }
+  /* Hidden entirely at narrow widths: on a phone the same fraction of
+     viewport would sit close enough to real content to read as clutter
+     rather than ambient texture, and the small screen has little spare
+     corner space for it anyway. */
+  @media (max-width: 640px) {
+    .ambient-graphic { display: none; }
+  }
+</style>

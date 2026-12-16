@@ -6,30 +6,32 @@ import { getCollection } from 'astro:content';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
-// Skill tiers mirror the person's own skills.toml evidence tiers exactly
-// (research/MANISH-CAREER-CONTENT-INVENTORY.md §4). Items with NO recorded
-// evidence (Java EE, Spring Cloud, Spring MVC, Hibernate/JPA, Protocol
-// Buffers, SQL Server) are deliberately excluded, not listed as "familiar with."
-//
-// `glyph`/`emphasis` only change presentation (Graphics Direction §4 /
-// UX audit §7) — they add no skill, remove no skill, and reorder nothing.
-// The Supporting tier alone gets `subgroups` instead of a flat `skills`
-// array, purely to make its 17 heterogeneous items scannable; the item list
-// and every name in it is unchanged from before.
+// Phase 7 §6: a short, purely descriptive category label per project card —
+// presentational framing only, not a new technical claim (each restates what
+// that project's own write-up already says it is).
+const PROJECT_CATEGORY: Record<string, string> = {
+  'job-explorer': 'Job search & matching tool',
+  cyclemate: 'Cycling route & ride tracker',
+  oms: 'Order management (architecture pending verification)',
+};
+
+// Phase 7 §5: regrouped by engineering FUNCTION rather than by evidence tier
+// (the earlier Core/Strong/Supporting/Cloud/Project grouping) — every one of
+// the 38 items from that grouping is still here, unchanged, just under a
+// different, more scannable heading; nothing was added, dropped, or renamed.
+// `emphasisSkills` replaces whole-group emphasis: the exact 8 items that were
+// previously "Core" or "Strong" (research/MANISH-CAREER-CONTENT-INVENTORY.md
+// §4's strongest evidence tier) still get the same accent-tinted pill they
+// always had, now marked per-skill since a function group can mix tiers.
+// No skill-level percentage or proficiency meter is used anywhere — pill
+// tinting is categorical (strongest evidence vs. everything else), not a score.
+const EMPHASIS_SKILLS = new Set(['Java', 'Spring Boot', 'Microservices', 'Distributed Systems', 'gRPC', 'Kafka', 'Spark Streaming', 'Elasticsearch']);
 const skillTiers = [
-  { label: 'Core', glyph: 'core' as const, emphasis: true, skills: ['Java', 'Spring Boot', 'Microservices', 'Distributed Systems'] },
-  { label: 'Strong', glyph: 'strong' as const, emphasis: true, skills: ['gRPC', 'Kafka', 'Spark Streaming', 'Elasticsearch'] },
-  {
-    label: 'Supporting',
-    glyph: 'supporting' as const,
-    subgroups: [
-      { label: 'Data', skills: ['REST APIs', 'PostgreSQL', 'MySQL', 'Redis', 'AWS (EC2, S3, RDS)', 'JDBC'] },
-      { label: 'Ops', skills: ['Docker', 'CI/CD', 'Jenkins', 'GitLab CI/CD', 'Splunk', 'Kibana'] },
-      { label: 'Other', skills: ['Git', 'Agile/Scrum', 'JavaScript', 'React', 'JUnit', 'Maven'] },
-    ],
-  },
-  { label: 'Cloud operations (current role)', glyph: 'cloud' as const, skills: ['Kubernetes', 'Helm', 'Argo CD', 'GCP', 'NATS JetStream', 'Grafana'] },
-  { label: 'Used in personal projects', glyph: 'project' as const, skills: ['JWT', 'Event-Driven Architecture', 'CQRS', 'Change Data Capture', 'Debezium', 'Go'] },
+  { label: 'Backend Engineering', glyph: 'core' as const, skills: ['Java', 'Spring Boot', 'REST APIs', 'JWT', 'JUnit', 'Maven', 'Git', 'Agile/Scrum'] },
+  { label: 'Distributed Systems & Messaging', glyph: 'strong' as const, skills: ['Microservices', 'Distributed Systems', 'gRPC', 'Kafka', 'Spark Streaming', 'Event-Driven Architecture', 'CQRS', 'Change Data Capture', 'Debezium', 'NATS JetStream'] },
+  { label: 'Databases & Data', glyph: 'supporting' as const, skills: ['PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch', 'JDBC'] },
+  { label: 'Cloud & Infrastructure', glyph: 'cloud' as const, skills: ['AWS (EC2, S3, RDS)', 'GCP', 'Kubernetes', 'Helm', 'Argo CD', 'Docker'] },
+  { label: 'Engineering Tools', glyph: 'project' as const, skills: ['CI/CD', 'Jenkins', 'GitLab CI/CD', 'Splunk', 'Grafana', 'Kibana', 'JavaScript', 'React', 'Go'] },
 ];
 ---
 <BaseLayout
@@ -43,24 +45,27 @@ const skillTiers = [
         <p class="section__eyebrow">Backend Software Engineer</p>
         <h1>Manish Kumar</h1>
         <p class="hero__tagline">Java · Spring Boot · Microservices · Distributed Systems</p>
-        <p>
+        <p class="hero__lede">
           Backend software engineer with six years of experience building Java and Spring Boot
           services, with a focus on microservices, distributed systems, and event-driven
           architectures. Currently a Senior Software Engineer at Calix in Bangalore, India.
         </p>
         <div class="hero__actions">
           <a class="button button--primary" href="/#projects">View projects</a>
-          <a class="button button--primary" href="/resume">Resume</a>
+          <a class="button button--secondary" href="/resume">Resume</a>
           <a class="button button--secondary" href="https://github.com/ManishKumar1399">GitHub</a>
           <a class="button button--secondary" href="https://www.linkedin.com/in/manish-s-kumar/">LinkedIn</a>
         </div>
       </div>
       <div class="hero__graphic">
         <!--
-          Generic node/edge graph (Graphics Direction §1): illustrates the
-          hero copy's own words — "microservices," "distributed systems" —
-          as an abstract shape. No specific system, node count, or topology
-          is depicted; it is not a diagram of any real service.
+          Generic node/edge graph (Graphics Direction §1), developed for Phase 7
+          into a clearer "distributed services + message flow + datastore"
+          illustration — still abstract, still no specific system, node count,
+          topology, or product named. Three nodes are now labeled with generic
+          mono tags ("service" / "queue" / "db") purely so the shape reads as
+          an engineering illustration rather than a decorative graph; nothing
+          here depicts a real service, schema, or deployment.
         -->
         <svg viewBox="0 0 560 360" aria-hidden="true" focusable="false">
           <g fill="none" stroke="var(--color-border)" stroke-width="1.5">
@@ -69,11 +74,22 @@ const skillTiers = [
             <line x1="260" y1="140" x2="230" y2="280" />
             <line x1="230" y1="280" x2="420" y2="300" />
             <line x1="90" y1="70" x2="120" y2="220" />
+            <line x1="440" y1="90" x2="480" y2="190" />
+            <line x1="120" y1="220" x2="230" y2="280" />
           </g>
           <g class="hg-edges-active" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 7">
             <line x1="260" y1="140" x2="440" y2="90" />
             <line x1="230" y1="280" x2="420" y2="300" />
           </g>
+          <g class="hg-edges-active hg-edges-delayed" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-dasharray="4 7">
+            <line x1="90" y1="70" x2="260" y2="140" />
+          </g>
+          <!-- A single data packet traveling along one edge — conveys "flow,"
+               not a second decorative animation; reduced-motion safe (same
+               query gate as hg-edges-active below). -->
+          <circle class="hg-packet" r="3.5" fill="var(--color-accent)">
+            <animateMotion dur="2.4s" repeatCount="indefinite" path="M260,140 L440,90" />
+          </circle>
           <g stroke="var(--color-accent)" stroke-width="1.5" fill="var(--color-bg-raised)">
             <circle cx="90" cy="70" r="7" />
             <circle cx="260" cy="140" r="10" fill="var(--color-accent)" />
@@ -81,6 +97,13 @@ const skillTiers = [
             <circle cx="230" cy="280" r="8" />
             <circle cx="420" cy="300" r="6" />
             <circle cx="120" cy="220" r="5" />
+            <circle cx="480" cy="190" r="5" />
+          </g>
+          <g class="hg-labels" font-family="var(--font-mono)" font-size="11" fill="var(--color-text-muted)" stroke="none">
+            <text x="100" y="58">service</text>
+            <text x="268" y="166">queue</text>
+            <text x="388" y="94">service</text>
+            <text x="238" y="306">db</text>
           </g>
         </svg>
       </div>
@@ -90,17 +113,37 @@ const skillTiers = [
   <section id="about" class="section">
     <p class="section__eyebrow">About</p>
     <h2>About</h2>
-    <p>
-      Manish is a backend software engineer with six years of experience (since July 2021)
-      building Java and Spring Boot services, with a focus on microservices, distributed
-      systems, and event-driven architectures using Kafka and related streaming tools.
+    <!-- Phase 7 §3: restructured for scanning, not repeating the hero
+         paragraph's own wording. Every fact below already appears elsewhere
+         on this page (hero, Experience, Skills) — this section re-presents
+         it under headings, it does not add anything new. -->
+    <p class="about__intro">
+      Manish works on the backend: services that stay correct under concurrent load, stay
+      debuggable once deployed, and fail in ways that are easy to find rather than easy to miss.
     </p>
-    <p>
-      He currently works as a Senior Software Engineer at Calix in Bangalore, India, on
-      backend services for a cloud-based device-management platform, including Kubernetes-based
-      deployments, CI/CD pipelines, and service observability. Earlier roles at William O'Neil
-      India and Newgen Software covered financial-data systems and banking-workflow automation
-      respectively.
+    <div class="about__grid">
+      <div class="about__col">
+        <h3>Focus areas</h3>
+        <ul>
+          <li>Microservices and distributed systems</li>
+          <li>Event-driven architecture (Kafka, Spark Streaming)</li>
+          <li>Cloud-native deployment (Kubernetes, CI/CD)</li>
+        </ul>
+      </div>
+      <div class="about__col">
+        <h3>Engineering strengths</h3>
+        <ul>
+          <li>gRPC-based service-to-service communication</li>
+          <li>Real-time data pipelines and alerting</li>
+          <li>Financial and transactional data systems</li>
+        </ul>
+      </div>
+    </div>
+    <p class="about__snapshot">
+      <strong>6 years</strong> of experience (since July 2021) ·
+      currently <strong>Senior Software Engineer at Calix</strong>, Bangalore, India, on a
+      cloud-based device-management platform · earlier roles at William O'Neil India
+      (financial-data systems) and Newgen Software (banking-workflow automation).
     </p>
   </section>
 
@@ -111,7 +154,7 @@ const skillTiers = [
     <details class="experience-item" open>
       <summary>
         <div class="experience-item__head">
-          <h3 class="experience-item__role">Senior Software Engineer · Calix</h3>
+          <h3 class="experience-item__role">Senior Software Engineer · Calix <span class="tag tag--current">Current</span></h3>
           <span class="experience-item__meta">Bangalore, India · Mar 2026 – Present</span>
         </div>
         <p class="experience-item__teaser">Deploys and releases services through Kubernetes, Helm charts, and Argo CD.</p>
@@ -184,6 +227,8 @@ const skillTiers = [
           summary={project.data.summary}
           stack={project.data.stack}
           sourceStatus={project.data.sourceStatus}
+          category={PROJECT_CATEGORY[project.slug] ?? ''}
+          featured={project.slug === 'job-explorer'}
         />
       ))}
     </div>
@@ -198,9 +243,8 @@ const skillTiers = [
         <SkillGroup
           label={tier.label}
           glyph={tier.glyph}
-          emphasis={'emphasis' in tier ? tier.emphasis : false}
-          skills={'skills' in tier ? tier.skills : undefined}
-          subgroups={'subgroups' in tier ? tier.subgroups : undefined}
+          skills={tier.skills}
+          emphasisSkills={EMPHASIS_SKILLS}
         />
       ))}
     </div>

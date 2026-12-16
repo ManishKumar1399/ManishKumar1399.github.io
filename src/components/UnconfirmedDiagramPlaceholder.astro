@@ -1,0 +1,62 @@
+---
+// OMS's placeholder template (Phase 6B Visual Storytelling Plan §3). Generic,
+// unlabeled, dashed/faded boxes — shape only, no component identity — so
+// nothing here draws the CQRS/Kafka/Debezium architecture the current
+// write-up describes as if it were confirmed. Reusable once the repo-identity
+// question (Content Approval Register row 4) is resolved: at that point the
+// dashed treatment is removed, real labels are added, and this caption goes.
+interface Props {
+  boxCount?: number;
+}
+const { boxCount = 4 } = Astro.props;
+const boxes = Array.from({ length: boxCount });
+---
+<div class="unconfirmed-diagram">
+  <div class="unconfirmed-diagram__row" aria-hidden="true">
+    {boxes.map((_, i) => (
+      <>
+        <div class="unconfirmed-diagram__box">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="4" y="4" width="16" height="16" rx="3" />
+          </svg>
+        </div>
+        {i < boxes.length - 1 && <span class="unconfirmed-diagram__arrow">→</span>}
+      </>
+    ))}
+  </div>
+  <p class="unconfirmed-diagram__caption">
+    This architecture is described in the project write-up but has not yet been confirmed against a matching
+    public repository — shown here as an unconfirmed shape, not a verified diagram.
+  </p>
+</div>
+
+<style>
+  .unconfirmed-diagram { margin: var(--space-4) 0; }
+  .unconfirmed-diagram__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+    opacity: 0.55;
+  }
+  .unconfirmed-diagram__box {
+    flex: 1 1 4rem;
+    aspect-ratio: 1.4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+  }
+  .unconfirmed-diagram__arrow {
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+  }
+  .unconfirmed-diagram__caption {
+    font-size: 0.92rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+</style>

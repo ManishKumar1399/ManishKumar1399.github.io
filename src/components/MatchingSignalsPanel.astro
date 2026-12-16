@@ -1,0 +1,75 @@
+---
+// Structural illustration of the Resume Match score (Phase 6B Visual
+// Storytelling Plan §1, "explainable-matching visual"). Deliberately NOT a
+// diagram of a flow — it's a weighted sum with a cap, so a stacked row of
+// equal-width segments is used instead of boxes-and-arrows. Segment widths
+// are intentionally uniform: this illustration does not publish the real
+// per-component weights or cap values (those are implementation constants,
+// not public-facing content), only the mechanism's shape.
+interface Signal {
+  label: string;
+  description: string;
+}
+interface Props {
+  signals: Signal[];
+  capNote: string;
+}
+const { signals, capNote } = Astro.props;
+---
+<div class="matching-signals">
+  <p class="matching-signals__standing-caption">
+    {signals.length} components combine into one score, each shown with its own reason.
+  </p>
+  <div class="matching-signals__stack">
+    {signals.map((signal) => (
+      <details class="matching-signals__segment">
+        <summary>{signal.label}</summary>
+        <p>{signal.description}</p>
+      </details>
+    ))}
+  </div>
+  <p class="matching-signals__cap-callout">{capNote}</p>
+</div>
+
+<style>
+  .matching-signals {
+    margin: var(--space-3) 0;
+  }
+  .matching-signals__standing-caption {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-1);
+  }
+  .matching-signals__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-bottom: var(--space-2);
+  }
+  .matching-signals__segment {
+    flex: 1 1 7rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-raised);
+    border-radius: var(--radius);
+    padding: var(--space-1);
+  }
+  .matching-signals__segment summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .matching-signals__segment p {
+    margin: var(--space-1) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .matching-signals__cap-callout {
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+</style>

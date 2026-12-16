@@ -1,0 +1,43 @@
+---
+// One reused evidence-status label, three states (Phase 6B Showcase Design
+// Spec §7). Placed under a section heading — it describes that section's
+// evidence tier, not a project-wide verdict. A pill, not a border color: see
+// the spec's own reasoning for rejecting a red/amber/green panel treatment.
+interface Props {
+  state: 'verified' | 'illustrative' | 'unconfirmed';
+  label?: string;
+}
+
+const DEFAULT_LABEL: Record<Props['state'], string> = {
+  verified: 'Confirmed against the public repository',
+  illustrative: 'Illustrative — paraphrases a documented mechanism, not a screenshot or file',
+  unconfirmed: 'Not yet confirmed against a public repository — see source status',
+};
+
+const { state, label } = Astro.props;
+---
+<p class={`verification-badge verification-badge--${state}`}>{label ?? DEFAULT_LABEL[state]}</p>
+
+<style>
+  .verification-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    padding: 0.3em 0.75em;
+    border-radius: 999px;
+    margin: 0 0 var(--space-2);
+  }
+  .verification-badge--verified {
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+  .verification-badge--illustrative {
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+  }
+  .verification-badge--unconfirmed {
+    color: var(--color-focus);
+    border: 1px solid var(--color-focus);
+  }
+</style>

@@ -65,14 +65,41 @@
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--color-bg);
   color: var(--color-text);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   transition: background-color 150ms ease, color 150ms ease;
+  /* Phase 6B gave every page a flat, uniform grid texture; Phase 7 review
+     found it too strong against text and cards everywhere. Fixed here by
+     moving the texture off `body` entirely (so it can never compete with
+     real content's own paint) and onto a fixed backdrop layer, below. `body`
+     itself goes back to a plain, solid colour. */
+  background-color: var(--color-bg);
+  position: relative;
 }
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
+}
+
+/* Phase 7 §1: the grid texture lives on its own fixed backdrop layer, behind
+   every page, so it can be masked independently of real content — strongest
+   near the hero (where there's little text to compete with), fading to
+   near-invisible by the time a visitor reaches dense prose (About, Experience,
+   code panels). Half the previous line opacity, and the grid itself is one
+   step coarser (56px, not 40px) so the repeat is less noticeable. Built from
+   the existing border token via color-mix, so both themes work with no
+   separate dark-mode rule. */
+.bg-texture {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-border) 28%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-border) 28%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, black 0, black 440px, transparent 1000px);
+  -webkit-mask-image: linear-gradient(to bottom, black 0, black 440px, transparent 1000px);
 }
 
 h1, h2, h3, h4 {
@@ -118,6 +145,21 @@ summary:focus-visible {
   border-radius: 0 0 var(--radius) 0;
 }
 .skip-link:focus { left: 0; }
+
+/* True sr-only: stays in the accessibility tree, never visible, never
+   offscreen-but-focusable like .skip-link above (Phase 6B — the text
+   equivalents for custom SVG/HTML diagrams need this exact technique). */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 .site-header {
   position: sticky;
@@ -264,6 +306,35 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
   clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
 }
 
+/* About section (Phase 7 §3) */
+.about__intro { font-size: 1.08rem; max-width: var(--measure); }
+.about__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+@media (min-width: 641px) {
+  .about__grid { grid-template-columns: 1fr 1fr; }
+}
+.about__col h3 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+.about__col ul { margin: 0; padding-left: 1.1em; }
+.about__col li { margin-bottom: 0.35em; }
+.about__snapshot {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-2);
+  max-width: none;
+}
+
 .hero { padding: var(--space-6) 0 var(--space-5); }
 .hero__layout {
   display: flex;
@@ -279,8 +350,20 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
 .hero__graphic svg { width: 100%; height: auto; display: block; }
 @media (prefers-reduced-motion: no-preference) {
   .hero__graphic .hg-edges-active { animation: hg-flow 2.4s linear infinite; }
+  .hero__graphic .hg-edges-delayed { animation-delay: 1.2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The SMIL <animateMotion> packet has no CSS media-query gate of its own
+     (SMIL predates prefers-reduced-motion); hide it outright instead. */
+  .hero__graphic .hg-packet { display: none; }
 }
 @keyframes hg-flow { to { stroke-dashoffset: -22; } }
+/* Node labels read fine at the graphic's desktop size; at the width it's
+   shrunk to on a phone (where it also sits above, not beside, denser copy)
+   they'd render small enough to be noise rather than a legible cue. */
+@media (max-width: 640px) {
+  .hero__graphic .hg-labels { display: none; }
+}
 @media (min-width: 900px) {
   .hero__layout { flex-direction: row; align-items: center; }
   .hero__graphic { width: 400px; }
@@ -289,9 +372,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
   font-family: var(--font-mono);
   color: var(--color-accent);
   font-size: 1rem;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
-.hero__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+.hero__lede {
+  max-width: 54ch;
+  font-size: 1.08rem;
+  color: var(--color-text-muted);
+}
+.hero__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-4); }
 
 .button {
   display: inline-block;
@@ -347,6 +435,27 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
 .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
 .card__icon { margin-bottom: var(--space-2); color: var(--color-accent); }
 .card h3 { margin-bottom: var(--space-1); }
+
+/* Project cards (Phase 7 §6): a preview slot above the usual card content,
+   a category line (replacing the old block-level icon), and a featured
+   treatment for Job Explorer only. */
+.card--project { display: flex; flex-direction: column; }
+.card__preview-slot { margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-2); }
+.card__preview-slot > .preview { border-radius: var(--radius) var(--radius) 0 0; border-width: 0 0 1px; }
+.card__category {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-1);
+  max-width: none;
+}
+.card__category .card__icon { display: inline-flex; margin: 0; }
+.card__category .card__icon svg { width: 20px; height: auto; }
+.card--featured { border-color: var(--color-accent); }
+.card__featured-badge { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1; }
 /* Stretched-link pattern (UX audit §9.4): the title link's hit area covers
    the whole card, so the card's hover affordance matches its real touch
    target. card__link stays the visible, explicit call to action; both
@@ -426,7 +535,20 @@ main { max-width: 1100px; margin: 0 auto; padding: 0 var(--space-3); }
 .experience-item ul { margin: var(--space-1) 0 0 1.1em; padding: 0; }
 .experience-item li { margin-bottom: 0.4em; }
 
-details.experience-item summary { cursor: pointer; list-style: none; }
+details.experience-item summary {
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  details.experience-item summary { transition: background-color 120ms ease; }
+}
+details.experience-item summary:hover,
+details.experience-item summary:focus-visible {
+  background: var(--color-bg-raised);
+}
 details.experience-item summary::-webkit-details-marker { display: none; }
 details.experience-item summary::after {
   content: "+ details";
@@ -436,13 +558,34 @@ details.experience-item summary::after {
   color: var(--color-accent);
 }
 details[open].experience-item summary::after { content: "− hide"; }
+.tag--current {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+  padding: 0.15em 0.5em;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-bg-raised));
+  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+  color: var(--color-accent);
+}
 
 /* Fixed (not auto-fit) column counts per breakpoint, with the last of the 5
    groups spanning the remaining columns when it would otherwise be left
    alone on its own row with empty space beside it. auto-fit can't do this
    reliably (it collapses unused tracks rather than stretching the last
    item), so the column count has to be known, not fluid. */
-.skill-groups { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); }
+.skill-groups { display: grid; grid-template-columns: 1fr; gap: var(--space-3); margin-top: var(--space-3); align-items: stretch; }
+/* Phase 7 §5: a visible card (border + raised background), not plain
+   floating text — "balanced grid, consistent card heights" needs an actual
+   container to be consistent; grid's default align-items:stretch then makes
+   every card in a row match the tallest one automatically. */
+.skill-group {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
 .skill-group h3 {
   display: flex;
   align-items: center;
@@ -452,27 +595,23 @@ details[open].experience-item summary::after { content: "− hide"; }
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 0.85rem;
+  margin-bottom: var(--space-2);
 }
 .skill-group__glyph { color: var(--color-accent); flex-shrink: 0; }
 .skill-group__glyph svg { display: block; width: 14px; height: 14px; }
-/* Core/Strong tiers get a faint accent-tinted pill fill (Graphics Direction
-   §4) — no progress bar, star rating or percentage: those would fabricate a
-   proficiency score the underlying data doesn't have. This only makes the
-   existing tier ranking a little more scannable. */
-.skill-group--emphasis .tag {
+/* The card itself now uses --color-bg-raised (see .skill-group above), the
+   same token the plain .tag rule uses — without this, a non-emphasis tag
+   would be visually flush with its own card. var(--color-bg) (the page
+   background, one step back) keeps every chip visibly a chip. */
+.skill-group .tag { background: var(--color-bg); }
+/* The 8 strongest-evidence items get a faint accent-tinted pill fill
+   (Graphics Direction §4), now per-skill rather than per-group since a
+   functional category mixes tiers — no progress bar, star rating or
+   percentage: those would fabricate a proficiency score the underlying
+   data doesn't have. This only makes the existing tier ranking scannable. */
+.tag--emphasis {
   background: color-mix(in srgb, var(--color-accent) 8%, var(--color-bg-raised));
   border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
-}
-/* Sub-grouped tag rows (Supporting tier only) — a muted mono run-in label
-   before each sub-row, reusing the existing eyebrow/metadata visual
-   language rather than inventing a new one. */
-.skill-subgroup { margin-top: var(--space-1); }
-.skill-subgroup__label {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
-  margin-bottom: 0.3em;
 }
 
 .contact-list { display: flex; gap: var(--space-3); flex-wrap: wrap; list-style: none; padding: 0; margin-top: var(--space-2); }
@@ -547,6 +686,14 @@ details[open].experience-item summary::after { content: "− hide"; }
 }
 
 .prose :where(h2, h3) { margin-top: var(--space-4); }
+
+/* Phase 6B project showcase section (diagrams/code panels, before the
+   existing write-up prose) */
+.showcase {
+  margin: var(--space-4) 0 var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
 .back-link { display: inline-block; margin-bottom: var(--space-3); font-family: var(--font-mono); font-size: 0.9rem; }
 
 /* min-width only, cascading (not min+max paired ranges): a paired

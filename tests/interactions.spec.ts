@@ -60,10 +60,16 @@ test.describe('reduced motion', () => {
   test('disables the hero edge animation and skips reveal classes', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const animationName = await page
+    // Phase 7: there are now two staggered `.hg-edges-active` groups (the
+    // original edge pair plus one delayed edge) — check both resolve to no
+    // animation under reduced motion, not just the first.
+    const animationNames = await page
       .locator('.hero__graphic .hg-edges-active')
-      .evaluate((el) => getComputedStyle(el).animationName);
-    expect(animationName).toBe('none');
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+    expect(animationNames.length).toBeGreaterThan(0);
+    for (const name of animationNames) {
+      expect(name).toBe('none');
+    }
 
     const anyReveal = await page.evaluate(
       () => document.querySelectorAll('main .section.reveal').length

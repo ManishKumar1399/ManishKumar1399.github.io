@@ -99,4 +99,46 @@
       li.appendChild(btn);
     });
   }
+
+  // --- Pipeline diagram play/pause (Phase 7 §7) ---------------------------
+  // Purely decorative: toggles one class, nothing else. Stage selection
+  // itself is plain CSS (radio inputs), so this button adds a loop, it
+  // doesn't gate the diagram's actual usability. Starts paused always — the
+  // button itself only exists in markup when prefers-reduced-motion allows
+  // it (see PipelineDiagram.astro's own CSS gate), so there's nothing extra
+  // to check here.
+  document.querySelectorAll('[data-pipeline-play]').forEach(function (btn) {
+    var diagram = btn.closest('.pipeline-diagram');
+    var labelEl = btn.querySelector('[data-play-label]');
+    if (!diagram || !labelEl) return;
+    btn.addEventListener('click', function () {
+      var playing = diagram.classList.toggle('is-playing');
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+      labelEl.textContent = playing ? '⏸ Pause data flow' : '▶ Play data flow';
+    });
+  });
+
+  // --- Copy-to-clipboard for code panels (Phase 6B) -----------------------
+  if (navigator.clipboard) {
+    document.querySelectorAll('[data-code-panel]').forEach(function (panel) {
+      var strip = panel.querySelector('.code-panel__strip');
+      var codeEl = panel.querySelector('code');
+      if (!strip || !codeEl || strip.querySelector('.code-panel__copy-btn')) return;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-panel__copy-btn';
+      btn.textContent = 'Copy';
+      btn.setAttribute('aria-label', 'Copy code');
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(codeEl.textContent || '').then(function () {
+          var original = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(function () {
+            btn.textContent = original;
+          }, 1500);
+        });
+      });
+      strip.appendChild(btn);
+    });
+  }
 })();

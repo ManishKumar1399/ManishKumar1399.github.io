@@ -1,0 +1,111 @@
+---
+// Illustrative, from-scratch UI mockup (Phase 7 §6/§8) — not a screenshot;
+// Job Explorer's repository is private, so no real capture exists or is
+// claimed. Every label is either generic placeholder text or a term from
+// the system's own documented, real vocabulary (MATCH/PARTIAL verdicts,
+// "Resume Match", role families) — no specific real job posting, company,
+// or numeric score is depicted. Purely decorative: aria-hidden, the real
+// description lives in the surrounding page text.
+---
+<div class="preview preview--job-explorer" aria-hidden="true">
+  <div class="preview__chrome">
+    <span class="preview__dot"></span><span class="preview__dot"></span><span class="preview__dot"></span>
+    <span class="preview__chrome-label">Job Explorer — local UI</span>
+  </div>
+  <div class="preview__body">
+    <div class="preview__filters">
+      <span class="preview__chip">Role: Core + Adjacent</span>
+      <span class="preview__chip">Location</span>
+      <span class="preview__chip">Resume Match</span>
+    </div>
+    <ul class="preview__rows">
+      <li>
+        <span class="preview__row-main">
+          <span class="preview__job-title">Backend Engineer</span>
+          <span class="preview__job-meta">Core role · experience: within range</span>
+        </span>
+        <span class="preview__verdict preview__verdict--match">MATCH</span>
+      </li>
+      <li>
+        <span class="preview__row-main">
+          <span class="preview__job-title">Platform Engineer</span>
+          <span class="preview__job-meta">Adjacent role · salary: not disclosed</span>
+        </span>
+        <span class="preview__verdict preview__verdict--partial">PARTIAL</span>
+      </li>
+      <li>
+        <span class="preview__row-main">
+          <span class="preview__job-title">Software Engineer II</span>
+          <span class="preview__job-meta">Core role · experience: within range</span>
+        </span>
+        <span class="preview__verdict preview__verdict--match">MATCH</span>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<style>
+  .preview {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    overflow: hidden;
+    font-family: var(--font-sans);
+  }
+  .preview__chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.5em 0.7em;
+    background: var(--color-bg-raised);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .preview__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-border);
+  }
+  .preview__chrome-label {
+    margin-left: 0.5em;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--color-text-muted);
+  }
+  .preview__body { padding: var(--space-2); }
+  .preview__filters { display: flex; gap: 0.3em; flex-wrap: wrap; margin-bottom: var(--space-1); }
+  .preview__chip {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-raised);
+    color: var(--color-text-muted);
+    padding: 0.15em 0.5em;
+    border-radius: 999px;
+  }
+  .preview__rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35em; }
+  .preview__rows li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 0.4em 0.6em;
+  }
+  .preview__row-main { display: flex; flex-direction: column; min-width: 0; }
+  .preview__job-title { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .preview__job-meta { font-family: var(--font-mono); font-size: 0.6rem; color: var(--color-text-muted); white-space: nowrap; }
+  .preview__verdict {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 0.2em 0.45em;
+    border-radius: 4px;
+  }
+  .preview__verdict--match { color: var(--color-accent); border: 1px solid var(--color-accent); }
+  .preview__verdict--partial { color: var(--color-text-muted); border: 1px solid var(--color-border); }
+</style>

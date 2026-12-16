@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AmbientGraphic from '../components/AmbientGraphic.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -66,6 +67,8 @@ const personSchema = {
     </script>
   </head>
   <body id="top">
+    <div class="bg-texture" aria-hidden="true"></div>
+    <AmbientGraphic />
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <Header />
     <main id="main-content">
@@ -78,5 +81,6 @@ const personSchema = {
       </svg>
     </a>
     <script src="/scripts/interactions.js" defer></script>
+    <script src="/scripts/code-highlight.js" defer></script>
   </body>
 </html>

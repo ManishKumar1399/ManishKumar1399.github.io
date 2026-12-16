@@ -1,24 +1,19 @@
 ---
-// Tier glyphs are pure abstract pictographs (Graphics Direction §4) echoing
-// the existing tier labels — they add no new claim, only make the already-
-// evidence-based tier ranking a little more scannable. `emphasis` adds a
-// faint accent tint to Core/Strong pills only; no progress bar, star rating
-// or percentage is used anywhere, since none of those exist in the
-// underlying evidence data.
-interface SubGroup {
-  label: string;
-  skills: string[];
-}
+// Category glyphs are pure abstract pictographs (Graphics Direction §4),
+// reused as-is from the earlier evidence-tier grouping — they add no new
+// claim. `emphasisSkills` (Phase 7 §5) tints individual pills, not a whole
+// group, since a functional category can mix the strongest-evidence items
+// with everything else; no progress bar, star rating or percentage is used
+// anywhere, since none of those exist in the underlying evidence data.
 interface Props {
   label: string;
   glyph?: 'core' | 'strong' | 'supporting' | 'cloud' | 'project';
-  emphasis?: boolean;
-  skills?: string[];
-  subgroups?: SubGroup[];
+  skills: string[];
+  emphasisSkills?: Set<string>;
 }
-const { label, glyph, emphasis = false, skills, subgroups } = Astro.props;
+const { label, glyph, skills, emphasisSkills } = Astro.props;
 ---
-<div class={`skill-group${emphasis ? ' skill-group--emphasis' : ''}`}>
+<div class="skill-group">
   <h3>
     {glyph && (
       <span class="skill-group__glyph" aria-hidden="true">
@@ -50,17 +45,9 @@ const { label, glyph, emphasis = false, skills, subgroups } = Astro.props;
     )}
     {label}
   </h3>
-  {skills && (
-    <ul class="tag-row">
-      {skills.map((skill) => <li class="tag">{skill}</li>)}
-    </ul>
-  )}
-  {subgroups && subgroups.map((group) => (
-    <div class="skill-subgroup">
-      <span class="skill-subgroup__label">{group.label}</span>
-      <ul class="tag-row">
-        {group.skills.map((skill) => <li class="tag">{skill}</li>)}
-      </ul>
-    </div>
-  ))}
+  <ul class="tag-row">
+    {skills.map((skill) => (
+      <li class={`tag${emphasisSkills?.has(skill) ? ' tag--emphasis' : ''}`}>{skill}</li>
+    ))}
+  </ul>
 </div>

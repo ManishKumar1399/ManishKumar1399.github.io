@@ -1,0 +1,87 @@
+---
+// Illustrative mobile-UI mockup (Phase 7 §6/§8) — original HTML/CSS, not a
+// screenshot. Every feature shown (routes, ride logging, nearby points of
+// interest) is a verified, real feature of the public CycleMate repositories;
+// the specific numbers and names are placeholder sample content, not a real
+// logged ride. No user count, adoption figure, or outcome is depicted.
+// Purely decorative: aria-hidden, the real description lives in the
+// surrounding page text.
+---
+<div class="preview preview--cyclemate" aria-hidden="true">
+  <div class="preview__phone">
+    <div class="preview__notch"></div>
+    <div class="preview__screen">
+      <p class="preview__screen-title">My routes</p>
+      <div class="preview__route-card">
+        <span class="preview__route-name">Morning loop</span>
+        <span class="preview__route-meta">12.4 km · 180 m gain</span>
+      </div>
+      <div class="preview__route-card">
+        <span class="preview__route-name">River trail</span>
+        <span class="preview__route-meta">8.1 km · 60 m gain</span>
+      </div>
+      <p class="preview__screen-title">Nearby points of interest</p>
+      <ul class="preview__poi-list">
+        <li><span class="preview__poi-dot"></span>Water stop</li>
+        <li><span class="preview__poi-dot"></span>Bike repair</li>
+      </ul>
+      <span class="preview__cta">Log a ride</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .preview--cyclemate {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-2) 0;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+  .preview__phone {
+    width: 148px;
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    background: var(--color-bg-raised);
+    padding: 8px 8px 10px;
+  }
+  .preview__notch {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-border);
+    margin: 0 auto 6px;
+  }
+  .preview__screen { display: flex; flex-direction: column; gap: 0.3em; }
+  .preview__screen-title {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin: 0.3em 0 0;
+  }
+  .preview__route-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 0.35em 0.5em;
+  }
+  .preview__route-name { font-size: 0.68rem; font-weight: 600; }
+  .preview__route-meta { font-family: var(--font-mono); font-size: 0.56rem; color: var(--color-text-muted); }
+  .preview__poi-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2em; }
+  .preview__poi-list li { display: flex; align-items: center; gap: 0.4em; font-size: 0.62rem; }
+  .preview__poi-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-accent); flex-shrink: 0; }
+  .preview__cta {
+    margin-top: 0.3em;
+    text-align: center;
+    font-size: 0.66rem;
+    font-weight: 600;
+    padding: 0.4em;
+    border-radius: 6px;
+    background: var(--color-accent);
+    color: var(--color-accent-contrast);
+  }
+</style>

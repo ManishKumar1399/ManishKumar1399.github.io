@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectIcon from '../../components/icons/ProjectIcon.astro';
+import VerificationBadge from '../../components/VerificationBadge.astro';
+import PipelineDiagram from '../../components/PipelineDiagram.astro';
+import MatchingSignalsPanel from '../../components/MatchingSignalsPanel.astro';
+import CodePanel from '../../components/CodePanel.astro';
+import UnconfirmedDiagramPlaceholder from '../../components/UnconfirmedDiagramPlaceholder.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -23,6 +28,178 @@ const sourceLabel: Record<typeof project.data.sourceStatus, string> = {
   'pending-review': 'Source: private, pending a pre-publication review',
   unconfirmed: 'Source: a matching public repo exists but is not yet confirmed',
 };
+
+// Phase 6B showcase data, per project. Local-review-only material (not yet
+// approved for publication — see research/MANISH-PROJECT-SHOWCASE-IMPLEMENTATION-REPORT.md):
+// every stage/signal/snippet below is a paraphrase of a cited, verified
+// mechanism (Job Explorer: C:\AI\JobApplication's own CLAUDE.md and source,
+// kept private per its pending-review status, so shown only as illustrative
+// pseudocode with no file path disclosed; CycleMate: the real, public,
+// solo-authored repos, shown as real code with their repo-relative paths;
+// OMS: no diagram/code content at all, pending its repo-identity question).
+const jobExplorerStages = [
+  {
+    id: 'sources', label: 'Job sources', sublabel: 'Workday · Greenhouse · Lever · career sites',
+    in: 'Nothing — this is the entry point.',
+    does: 'Each platform has its own adapter that knows how to list that board\u2019s postings.',
+    out: 'A raw posting reference per source.',
+    why: 'Different ATS platforms expose postings completely differently; one adapter per platform keeps that difference contained.',
+  },
+  {
+    id: 'fetch', label: 'Fetch', sublabel: 'one request/sec/host',
+    in: 'A raw posting reference.',
+    does: [
+      'One request per second per host, enforced by a per-host lock (not just a default, a floor no caller can bypass).',
+      'robots.txt read and honored before any request; unreadable or disallowed means do not crawl at all.',
+      'No retries. A 401/403/429 response stops that host entirely for the run.',
+      'An honest, non-browser User-Agent identifying the tool.',
+    ],
+    out: 'The raw page content, or nothing if the host declined.',
+    why: 'A crawler that can ignore its own politeness rules under load isn\u2019t really polite \u2014 the limits are enforced in the client itself, not left to a caller\u2019s discipline.',
+  },
+  {
+    id: 'normalize', label: 'Extract / Normalize',
+    in: 'Raw page content.',
+    does: 'Turns raw text into a consistent structure. Anything the text doesn\u2019t clearly state \u2014 no currency, no period, conflicting experience statements \u2014 stays unknown.',
+    out: 'A normalized job record with explicit unknowns, never a guessed default.',
+    why: 'A guessed value that turns out wrong is worse than an honest "unknown," because it silently pollutes every later step that trusts it.',
+  },
+  {
+    id: 'dedup', label: 'Deduplicate', sublabel: 'Tier 0 / 1 / 2',
+    in: 'A normalized job record from one sighting.',
+    does: 'Checks for a strong identity match first (same posting id, same URL, same ATS posting across boards). Only a strong match merges automatically. A same-company/same-title/overlapping-city match is recorded as a flagged candidate for human review \u2014 never auto-merged.',
+    out: 'Either an attached sighting on an existing job, a newly merged job, or a new job \u2014 plus, separately, any flagged (never merged) candidates.',
+    why: 'Two different real job openings that merely look similar are not the same job; collapsing them on weak evidence would silently destroy a distinct opportunity, which is a worse failure than tracking one posting twice.',
+  },
+  {
+    id: 'catalog', label: 'Shared catalog', sublabel: 'one SQLite database',
+    in: 'Deduplicated job records.',
+    does: 'Stores jobs and sightings in one person-independent catalog.',
+    out: 'A queryable job catalog, shared across every person using the tool.',
+    why: 'Keeping discovery/storage person-independent is what lets the catalog be built once and reused by multiple people\u2019s own private matching, without ever mixing the two.',
+  },
+  {
+    id: 'matching', label: 'Person-specific matching',
+    in: 'A job from the shared catalog, plus one person\u2019s own private resume/skills data (never stored in the catalog itself).',
+    does: 'Computes role relevance, experience fit, salary fit, and an explainable Resume Match score \u2014 each shown with its own reason, never merged into one number.',
+    out: 'A verdict and a score breakdown for that one person, for that one job.',
+    why: 'A job catalog is shared; a person\u2019s fit for it never is \u2014 keeping matching strictly per-person is what keeps one person\u2019s private resume data from ever touching another\u2019s results.',
+  },
+  {
+    id: 'explore', label: 'Explore / Track',
+    in: 'A scored, explained job.',
+    does: 'An optional local UI for browsing, shortlisting, and tracking an application\u2019s status over time.',
+    out: 'A tracked pipeline: new \u2192 shortlisted \u2192 applied \u2192 interview \u2192 offer, etc.',
+    why: 'Discovering and scoring a job is only useful if there\u2019s a durable place to act on the result.',
+  },
+];
+
+const jobExplorerSrSummary = "Job Explorer's pipeline, in order: job sources (Workday, Greenhouse, Lever, employer career sites); fetch, under a one-request-per-second-per-host limit and robots.txt compliance; extract and normalize, with unknowns kept as unknown; deduplicate across three identity tiers, where only strong evidence merges automatically; a shared SQLite catalog, kept separate from any one person's private resume and skills data; person-specific matching, covering role relevance, experience fit, salary fit, and an explainable resume-match score; and finally an optional local UI to explore and track results.";
+
+const jobExplorerSignals = [
+  { label: 'Required skills', description: 'How much of what the job explicitly requires shows up as evidence in the chosen resume version.' },
+  { label: 'Preferred skills', description: 'The same idea for skills the posting calls preferred rather than required.' },
+  { label: 'Experience', description: "Whether the person's stored years of experience falls below, within, or above the job's stated range." },
+  { label: 'Role', description: "How closely the job's title and description match the person's own target role families." },
+  { label: 'Location', description: "Whether the job's location is one the person is eligible for or targeting." },
+  { label: 'Level', description: "Whether the job's seniority level (intern through principal) matches what's being searched for." },
+  { label: 'Employment', description: 'Whether the employment type (full-time, contract, etc.) matches what the profile is searching for.' },
+  { label: 'Domain', description: "Whether the job's industry/domain matches the profile's targeted domains." },
+];
+
+const jobExplorerCapNote = 'A missing required skill caps the score, however well everything else matches \u2014 the weighted sum answers "how well does everything align," and a separate check can still override it when something disqualifying is true.';
+
+const cyclemateStages = [
+  {
+    id: 'login', label: 'Sign in', sublabel: 'JWT',
+    in: 'An email and password.',
+    does: 'Spring Security validates the credentials and issues a signed JWT; every later request authenticates by presenting that token, with no server-side session kept.',
+    out: 'A bearer token the client attaches to every later request.',
+  },
+  {
+    id: 'route', label: 'Create / view a route',
+    in: 'A bearer token, plus route details (start/end location, etc.) when creating one.',
+    does: "The route endpoint reads the caller's identity from the validated token and queries or saves routes scoped to that user only \u2014 never by a client-supplied user id.",
+    out: 'A route record (distance, elevation gain, a traffic score, a stored map path) visible only to its creator.',
+  },
+  {
+    id: 'ride', label: 'Log a ride',
+    in: 'A route id and ride details.',
+    does: 'A single synchronous write attaches the new ride-history row to the identified user and route, and saves it.',
+    out: "A ride-history record linked to its route and rider.",
+  },
+  {
+    id: 'poi', label: 'Browse nearby POIs',
+    in: 'A location or route context.',
+    does: 'Queries the points-of-interest table.',
+    out: 'A list of nearby points of interest.',
+  },
+  {
+    id: 'store', label: 'PostgreSQL', sublabel: 'via JPA',
+    in: 'Every read/write above.',
+    does: 'The one relational store behind every controller.',
+    out: 'Durable, per-user-scoped data.',
+  },
+];
+
+const cyclemateSrSummary = "CycleMate's real, verified flow: sign in with a JWT-authenticated request; create or view a route, scoped to the signed-in user; log a completed ride against that route; browse nearby points of interest; all backed by one PostgreSQL database accessed through JPA. No Kafka, streaming, Docker, AWS, or Go service exists in the public repositories.";
+
+const jobExplorerDedupPseudocode = `# Illustrative pseudocode \u2014 paraphrases Job Explorer's real job-identity
+# rule; the actual module is private pending its pre-publication review.
+
+def upsert(new_sighting):
+    strong_match = find_by_strong_identity(new_sighting)   # Tier 0 / Tier 1
+    if strong_match:
+        attach_or_merge(strong_match, new_sighting)
+        return
+
+    candidate = find_by_similarity(new_sighting)            # Tier 2
+    if candidate:
+        flag_as_candidate(candidate, new_sighting)           # never merged
+        return
+
+    create_new_job(new_sighting)`;
+
+const jobExplorerCapPseudocode = `# Illustrative pseudocode \u2014 paraphrases the real capping rule's shape,
+# not its literal cap values (those are implementation constants, not
+# published content).
+
+score = weighted_sum(eight_components)   # sums to 100
+
+if any_required_skill_has_no_evidence(job, resume):
+    score = min(score, CAP_IF_ANY_REQUIRED_MISSING)
+if half_or_more_required_skills_missing(job, resume):
+    score = min(score, CAP_IF_HALF_REQUIRED_MISSING)`;
+
+const cycleJwtCode = `@Override
+protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                 FilterChain filterChain) throws ServletException, IOException {
+    String authHeader = request.getHeader("Authorization");
+    if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        filterChain.doFilter(request, response);
+        return;
+    }
+    String token = authHeader.substring(7);
+    String username = jwtUtil.extractUsername(token);
+
+    if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+        if (jwtUtil.validateToken(token)) {
+            UsernamePasswordAuthenticationToken authToken =
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authToken);
+        }
+    }
+    filterChain.doFilter(request, response);
+}`;
+
+const cycleRouteScopeCode = `@GetMapping
+public ResponseEntity<List<Route>> getUserRoutes(Principal principal) {
+    String email = principal.getName();
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+    return ResponseEntity.ok(routeRepository.findByCreatedBy(user));
+}`;
 ---
 <BaseLayout
   title={`${project.data.title} — Manish Kumar`}
@@ -40,6 +217,67 @@ const sourceLabel: Record<typeof project.data.sourceStatus, string> = {
       {project.data.stack.map((item: string) => <li class="tag">{item}</li>)}
     </ul>
     <p class="card__source">{sourceLabel[project.data.sourceStatus]}</p>
+
+    {project.slug === 'job-explorer' && (
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer">
+        <h2 id="showcase-heading-job-explorer">How a job becomes a match</h2>
+        <VerificationBadge state="illustrative" />
+        <PipelineDiagram
+          id="job-explorer"
+          caption="Paraphrased from the system's own documented module layout and source."
+          srSummary={jobExplorerSrSummary}
+          stages={jobExplorerStages}
+        />
+        <h3>Explainable matching</h3>
+        <MatchingSignalsPanel signals={jobExplorerSignals} capNote={jobExplorerCapNote} />
+        <h3>Two mechanisms, illustrated</h3>
+        <CodePanel
+          kind="illustrative"
+          caption="Paraphrases the real job-identity rule described in the Technical challenges section above. The actual module is private pending its pre-publication review, so no file path is shown."
+          code={jobExplorerDedupPseudocode}
+        />
+        <CodePanel
+          kind="illustrative"
+          caption="Paraphrases the real required-skill capping rule's shape, not its literal cap values."
+          code={jobExplorerCapPseudocode}
+        />
+      </section>
+    )}
+
+    {project.slug === 'cyclemate' && (
+      <section class="showcase" aria-labelledby="showcase-heading-cyclemate">
+        <h2 id="showcase-heading-cyclemate">What CycleMate actually does</h2>
+        <VerificationBadge state="verified" />
+        <PipelineDiagram
+          id="cyclemate"
+          caption="Confirmed directly against the public cyclemate / cyclemate-ui repositories."
+          srSummary={cyclemateSrSummary}
+          stages={cyclemateStages}
+        />
+        <h3>Two mechanisms, from the real source</h3>
+        <CodePanel
+          kind="real"
+          filePath="cyclemate/src/main/java/com/cyclemate/security/JwtAuthFilter.java"
+          code={cycleJwtCode}
+          caption="Every request is authenticated fresh from its bearer token; no server-side session is kept."
+        />
+        <CodePanel
+          kind="real"
+          filePath="cyclemate/src/main/java/com/cyclemate/controller/RouteController.java"
+          code={cycleRouteScopeCode}
+          caption="A rider's routes are queried by their own authenticated identity, never by a client-supplied id."
+        />
+      </section>
+    )}
+
+    {project.slug === 'oms' && (
+      <section class="showcase" aria-labelledby="showcase-heading-oms">
+        <h2 id="showcase-heading-oms">Architecture — pending verification</h2>
+        <VerificationBadge state="unconfirmed" />
+        <UnconfirmedDiagramPlaceholder />
+      </section>
+    )}
+
     <Content />
     {project.data.repoUrl && (
       <p><a href={project.data.repoUrl}>View source on GitHub →</a></p>

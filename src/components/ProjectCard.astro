@@ -1,5 +1,8 @@
 ---
 import ProjectIcon from './icons/ProjectIcon.astro';
+import JobExplorerPreview from './previews/JobExplorerPreview.astro';
+import CycleMatePreview from './previews/CycleMatePreview.astro';
+import OmsPreview from './previews/OmsPreview.astro';
 
 interface Props {
   slug: string;
@@ -7,8 +10,10 @@ interface Props {
   summary: string;
   stack: string[];
   sourceStatus: 'public' | 'pending-review' | 'unconfirmed';
+  category: string;
+  featured?: boolean;
 }
-const { slug, title, summary, stack, sourceStatus } = Astro.props;
+const { slug, title, summary, stack, sourceStatus, category, featured = false } = Astro.props;
 
 // Cap visible tags (UX audit §5) so a 9-item stack doesn't out-weigh the
 // one-line summary on the card; the full list is still on the detail page.
@@ -21,11 +26,23 @@ const sourceLabel: Record<Props['sourceStatus'], string> = {
   'pending-review': 'Source: pending review',
   unconfirmed: 'Source: unconfirmed',
 };
+
+// Phase 7 §6: every preview below is an original, from-scratch illustrative
+// mockup (see each preview component's own comment) — never a real
+// screenshot, never implied to be one. No preview exists yet for a project
+// whose identity is unresolved beyond OMS's own evidence-safe placeholder.
 ---
-<article class="card">
-  <div class="card__icon">
-    <ProjectIcon project={slug as 'job-explorer' | 'oms' | 'cyclemate'} />
+<article class={`card card--project${featured ? ' card--featured' : ''}`}>
+  {featured && <span class="tag tag--current card__featured-badge">Featured project</span>}
+  <div class="card__preview-slot">
+    {slug === 'job-explorer' && <JobExplorerPreview />}
+    {slug === 'cyclemate' && <CycleMatePreview />}
+    {slug === 'oms' && <OmsPreview />}
   </div>
+  <p class="card__category">
+    <span class="card__icon"><ProjectIcon project={slug as 'job-explorer' | 'oms' | 'cyclemate'} /></span>
+    {category}
+  </p>
   <h3><a href={`/projects/${slug}`}>{title}</a></h3>
   <p>{summary}</p>
   <ul class="tag-row">
