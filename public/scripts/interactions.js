@@ -58,6 +58,14 @@
   // The `.reveal` class is added here, by script, never present in the
   // server-rendered HTML — so a visitor whose JS fails to load or run sees
   // every section at full opacity immediately, not a hidden one.
+  // threshold: 0 (not 0.1) deliberately: `isIntersecting` only flips true
+  // once the configured fraction of the TARGET is visible, and that visible
+  // fraction can never exceed one viewport's worth of a taller target — a
+  // single `.section` taller than ~10x the viewport (the project page
+  // template, once Phase 9 lengthened it) could never reach a 0.1 ratio, so
+  // `.is-visible` would never arrive and the section would stay opacity:0
+  // forever. 0 only requires *any* intersection, which every section reaches
+  // the moment it starts entering the viewport, regardless of its height.
   if (!reduceMotion && 'IntersectionObserver' in window) {
     var revealables = Array.prototype.slice.call(document.querySelectorAll('main .section'));
     var revealObserver = new IntersectionObserver(
@@ -69,7 +77,7 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0 }
     );
     revealables.forEach(function (el) {
       el.classList.add('reveal');

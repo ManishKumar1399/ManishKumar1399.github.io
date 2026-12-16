@@ -34,8 +34,6 @@
      constant 61px (identical at 768px and 1280px), so 76px gives a 15px
      reading gap. */
   --header-h: 76px;
-
-  --reveal-distance: 12px;
 }
 
 /* Phase 4 — dark palette, same token names, applied via [data-theme="dark"] on
@@ -637,14 +635,23 @@ details[open].experience-item summary::after { content: "− hide"; }
 /* Reveal-on-scroll: nav-observer.js adds `.reveal` itself, right before it
    starts observing — sections are never opacity:0 in the server-rendered
    HTML, so a visitor with JS disabled (or a script error) simply sees every
-   section fully visible immediately, exactly as before this was added. */
+   section fully visible immediately, exactly as before this was added.
+   Opacity only, no transform: a `transform` on `.reveal` (even an identity
+   translate) makes this element the containing block for any `position:
+   fixed` descendant — including ScreenshotGallery's lightbox — which then
+   sizes itself against this element's full height instead of the viewport.
+   On the project page template, the whole (now long, Phase 9) write-up is
+   one `.section`, so the IntersectionObserver's 0.1 threshold can never be
+   satisfied once its content exceeds ~10x the viewport height (the visible
+   fraction is capped at one viewport's worth of a much taller target) —
+   `.is-visible` then never arrives, and the transform-based hijack would
+   never clear. */
 @media (prefers-reduced-motion: no-preference) {
   .reveal {
     opacity: 0;
-    transform: translateY(var(--reveal-distance));
-    transition: opacity 500ms ease, transform 500ms ease;
+    transition: opacity 500ms ease;
   }
-  .reveal.is-visible { opacity: 1; transform: none; }
+  .reveal.is-visible { opacity: 1; }
 }
 
 .back-to-top {
