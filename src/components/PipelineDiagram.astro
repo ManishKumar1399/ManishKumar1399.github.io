@@ -17,6 +17,11 @@ interface Stage {
   does: string | string[];
   out: string;
   why?: string;
+  // Phase 9 §2: an optional link to this stage's real screenshot, already
+  // shown in the project page's own gallery further down — clicking opens
+  // that same gallery's lightbox (same anchor id), it doesn't duplicate the
+  // image or add a second lightbox instance.
+  screenshot?: { href: string; thumb: string; alt: string };
 }
 interface Props {
   id: string;
@@ -71,6 +76,12 @@ const { id: groupId, caption, srSummary, stages } = Astro.props;
           <dd>{stage.out}</dd>
           {stage.why && (<><dt>Why this stage exists</dt><dd>{stage.why}</dd></>)}
         </dl>
+        {stage.screenshot && (
+          <a class="pipeline-diagram__shot" href={stage.screenshot.href}>
+            <img src={stage.screenshot.thumb} alt="" loading="lazy" decoding="async" width="1440" height="900" />
+            <span>See the real screen for this stage →</span>
+          </a>
+        )}
       </div>
     ))}
   </div>
@@ -219,6 +230,27 @@ const { id: groupId, caption, srSummary, stages } = Astro.props;
   }
   .pipeline-diagram__panel dd { margin: 0; }
   .pipeline-diagram__panel ul { margin: 0; padding-left: 1.1em; }
+  .pipeline-diagram__shot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: 0.82rem;
+    color: var(--color-accent);
+  }
+  .pipeline-diagram__shot img {
+    width: 84px;
+    height: auto;
+    aspect-ratio: 1440 / 900;
+    object-fit: cover;
+    object-position: top;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  .pipeline-diagram__shot:hover { text-decoration: underline; }
 
   /* Play/pause data-flow animation (Phase 7 §7): a staggered border/background
      pulse across the boxes, in stage order, looping only while `.is-playing`

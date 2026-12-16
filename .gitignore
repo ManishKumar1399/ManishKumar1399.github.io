@@ -26,3 +26,9 @@ playwright/.cache/
 # internal planning/process documents (never meant for the public site or repo;
 # kept on disk per the mission's "do not delete existing research reports" rule)
 research/
+
+# Phase 8 research clones (e.g. staging/cyclemate/{backend,frontend}): full git
+# clones of external repos with their own .git/ and node_modules/, kept on disk
+# for local inspection only (Phase 10 release-readiness audit) — never meant to
+# be tracked, committed, or published as part of this site's own repository.
+staging/

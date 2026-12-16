@@ -141,4 +141,37 @@
       strip.appendChild(btn);
     });
   }
+
+  // --- Gallery lightbox: keyboard + focus enhancement (Phase 9) -----------
+  // The lightbox itself is plain CSS (anchor links + :target) and is fully
+  // usable with JS disabled — open, close, Previous/Next all work via normal
+  // keyboard Tab + Enter. This only adds two conveniences on top: Left/Right
+  // arrow keys and Escape, and moving focus into the panel so a screen
+  // reader announces it and Escape/arrows work without a prior Tab.
+  var focusLightboxFromHash = function () {
+    var id = window.location.hash.slice(1);
+    if (!id) return;
+    var box = document.getElementById(id);
+    if (box && box.hasAttribute('data-lightbox')) box.focus();
+  };
+  window.addEventListener('hashchange', focusLightboxFromHash);
+  document.addEventListener('keydown', function (e) {
+    var id = window.location.hash.slice(1);
+    if (!id) return;
+    var box = document.getElementById(id);
+    if (!box || !box.hasAttribute('data-lightbox')) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      window.location.hash = '';
+      var closeLink = box.querySelector('.lightbox__close');
+      if (closeLink) closeLink.focus();
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var navSelector = e.key === 'ArrowRight' ? '.lightbox__nav:last-of-type' : '.lightbox__nav:first-of-type';
+      var nav = box.querySelector(navSelector);
+      if (nav && nav.getAttribute('href') && nav.getAttribute('aria-disabled') !== 'true') {
+        e.preventDefault();
+        window.location.hash = nav.getAttribute('href').slice(1);
+      }
+    }
+  });
 })();

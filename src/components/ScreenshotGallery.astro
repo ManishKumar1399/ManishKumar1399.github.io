@@ -1,0 +1,191 @@
+---
+// Phase 9 §2/§4/§6: a real-screenshot gallery with a zero-JS-safe lightbox.
+// The lightbox is pure CSS (anchor links + :target), so every thumbnail,
+// the close control and Previous/Next all work with JavaScript fully
+// disabled, via ordinary keyboard Tab + Enter. public/scripts/interactions.js
+// only adds two optional conveniences on top: Left/Right arrow keys and
+// Escape, plus moving focus into the open lightbox for screen readers.
+interface Shot {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
+interface Props {
+  id: string;
+  shots: Shot[];
+}
+
+const { id, shots } = Astro.props;
+---
+<div class="gallery" data-gallery={id}>
+  <ul class="gallery__grid">
+    {shots.map((shot, i) => (
+      <li>
+        <a class="gallery__thumb" href={`#${id}-shot-${i}`} aria-label={`Open larger view: ${shot.alt}`}>
+          <img
+            src={shot.src}
+            alt={shot.alt}
+            width={shot.width}
+            height={shot.height}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          <span class="gallery__expand" aria-hidden="true">⤢</span>
+        </a>
+        <p class="gallery__caption">{shot.caption}</p>
+      </li>
+    ))}
+  </ul>
+
+  {shots.map((shot, i) => (
+    <div id={`${id}-shot-${i}`} class="lightbox" role="dialog" aria-label={shot.alt} tabindex="-1" data-lightbox>
+      <a class="lightbox__scrim" href="#" aria-hidden="true" tabindex="-1"></a>
+      <div class="lightbox__panel">
+        <div class="lightbox__bar">
+          <a class="lightbox__nav" href={i > 0 ? `#${id}-shot-${i - 1}` : undefined} aria-disabled={i === 0} aria-label="Previous screenshot">‹ Previous</a>
+          <a class="lightbox__close" href="#" aria-label="Close">Close ✕</a>
+          <a class="lightbox__nav" href={i < shots.length - 1 ? `#${id}-shot-${i + 1}` : undefined} aria-disabled={i === shots.length - 1} aria-label="Next screenshot">Next ›</a>
+        </div>
+        <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+        <p class="lightbox__caption">{shot.caption}</p>
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .gallery__grid {
+    list-style: none;
+    margin: var(--space-3) 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--space-3);
+  }
+  .gallery__thumb {
+    position: relative;
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    line-height: 0;
+  }
+  .gallery__thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 900;
+    object-fit: cover;
+    object-position: top;
+  }
+  .gallery__thumb:hover,
+  .gallery__thumb:focus-visible {
+    border-color: var(--color-accent);
+  }
+  .gallery__thumb:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .gallery__expand {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+    line-height: 1;
+    padding: 0.3em 0.4em;
+  }
+  .gallery__caption {
+    margin: var(--space-1) 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: var(--space-3);
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox:target {
+    display: flex;
+  }
+  .lightbox__scrim {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-bg) 15%, black 85%);
+    cursor: pointer;
+  }
+  .lightbox__panel {
+    position: relative;
+    z-index: 1;
+    max-width: min(90vw, 1100px);
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--color-bg-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2);
+  }
+  .lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  .lightbox__nav,
+  .lightbox__close {
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: 0.35em 0.7em;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+  .lightbox__nav[aria-disabled="true"] {
+    visibility: hidden;
+  }
+  .lightbox__nav:hover,
+  .lightbox__close:hover {
+    border-color: var(--color-accent);
+  }
+  .lightbox__panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+  }
+  .lightbox__caption {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .lightbox:focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lightbox__panel { animation: lightbox-in 0.15s ease-out; }
+  }
+  @keyframes lightbox-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .gallery__grid { grid-template-columns: 1fr; }
+    .lightbox { padding: var(--space-1); }
+  }
+</style>

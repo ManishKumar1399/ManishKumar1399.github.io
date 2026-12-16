@@ -696,6 +696,59 @@ details[open].experience-item summary::after { content: "− hide"; }
 }
 .back-link { display: inline-block; margin-bottom: var(--space-3); font-family: var(--font-mono); font-size: 0.9rem; }
 
+/* Phase 9: real-screenshot showcase sections (product overview, Next up,
+   matching explanation) added alongside the existing illustrative diagrams
+   and code panels above. */
+.showcase__hero {
+  margin: var(--space-3) 0;
+}
+.showcase__hero a {
+  display: block;
+  line-height: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.showcase__hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.showcase__hero figcaption {
+  margin-top: var(--space-1);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.showcase__highlights {
+  margin: var(--space-3) 0;
+  padding-left: 1.2em;
+}
+.showcase__highlights li { margin-bottom: 0.5em; }
+.showcase__definitions {
+  margin: var(--space-3) 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4em var(--space-3);
+}
+.showcase__definitions dt {
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.showcase__definitions dd { margin: 0; }
+.showcase__note {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  border-left: 2px solid var(--color-border);
+  padding-left: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .showcase__definitions { grid-template-columns: 1fr; }
+  .showcase__definitions dd { margin-bottom: var(--space-1); }
+}
+
 /* min-width only, cascading (not min+max paired ranges): a paired
    `max-width:999px`/`min-width:1000px` boundary leaves a fractional-pixel
    gap (e.g. an actual viewport of ~999.3px, from scrollbar/DPR rounding,

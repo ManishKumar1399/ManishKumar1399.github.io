@@ -6,6 +6,7 @@ import PipelineDiagram from '../../components/PipelineDiagram.astro';
 import MatchingSignalsPanel from '../../components/MatchingSignalsPanel.astro';
 import CodePanel from '../../components/CodePanel.astro';
 import UnconfirmedDiagramPlaceholder from '../../components/UnconfirmedDiagramPlaceholder.astro';
+import ScreenshotGallery from '../../components/ScreenshotGallery.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -37,6 +38,49 @@ const sourceLabel: Record<typeof project.data.sourceStatus, string> = {
 // pseudocode with no file path disclosed; CycleMate: the real, public,
 // solo-authored repos, shown as real code with their repo-relative paths;
 // OMS: no diagram/code content at all, pending its repo-identity question).
+// Phase 9 §1/§2: the 11 genuine, sanitized screenshots captured directly
+// from the running local instance (research/MANISH-JOB-EXPLORER-REAL-UI-AUDIT.md),
+// served from public/images/job-explorer/. Order here fixes each image's
+// lightbox index (job-explorer-shot-0 .. 10) — PipelineDiagram stage links
+// below reference those same indices, so the two never drift apart.
+const jobExplorerShots = [
+  { src: '/images/job-explorer/01-dashboard-home.png', width: 1440, height: 900,
+    alt: "Job Explorer's Home dashboard: today's discovery counts and a single top-priority 'Next action' recommendation, not a table to scroll through.",
+    caption: 'Home dashboard — one surfaced "what to do today" action, not a table. (Sanitized: the real company name and a personal activity table were replaced/hidden.)' },
+  { src: '/images/job-explorer/02-jobs-search-filters.png', width: 1440, height: 900,
+    alt: "Jobs page filter bar: company, location, level, lifecycle, role, minimum match score and sort controls above the top of a 'Next up' card.",
+    caption: 'Jobs page — the filter bar that drives the one shared job-search query. (Sanitized: the real company name was replaced.)' },
+  { src: '/images/job-explorer/03-job-match-explanation.png', width: 1440, height: 900,
+    alt: "A job's full 'Next up' card: Match score, Priority label, Role and Experience indicators, a one-line 'why this priority' explanation, strong-skill and gap lists, and the application action buttons.",
+    caption: 'The full "Next up" card — match, priority, role and experience together with the plain-language reason. (Sanitized: the real company name was replaced.)' },
+  { src: '/images/job-explorer/04-job-detail-application.png', width: 1440, height: 900,
+    alt: 'Job detail page: title and company header, six application action buttons, and the Application tab showing readiness status and the recommended resume.',
+    caption: 'Job detail page, Application tab — readiness status and the recommended resume version. (Sanitized: the real company name was replaced and one personal data table was hidden.)' },
+  { src: '/images/job-explorer/05-job-match-tab.png', width: 1440, height: 900,
+    alt: 'Job detail page Match tab: separate Role, Experience-fit and Salary-fit explanations, each with its own plain-language reason.',
+    caption: 'Job detail page, Match tab — role, experience and salary fit, each explained on its own. (Sanitized: the real company name was replaced.)' },
+  { src: '/images/job-explorer/06-match-score-breakdown.png', width: 1440, height: 900,
+    alt: "The Match tab's expanded 'Show breakdown' panel: matched and missing required and preferred skills, per-skill evidence strength, and the profile checks behind the score.",
+    caption: 'The score’s full component breakdown, expanded — every Resume Match number ships with this. (Sanitized: the real company name was replaced.)' },
+  { src: '/images/job-explorer/07-pipeline-application-tracking.png', width: 1440, height: 900,
+    alt: 'Pipeline page: application status counts across New, Shortlisted, Applied, Interview, Offer and Closed.',
+    caption: 'Pipeline page — the status-tracking board, aggregate counts only.' },
+  { src: '/images/job-explorer/08-diagnostics-source-health.png', width: 1440, height: 900,
+    alt: 'Diagnostics page: source health counts across Healthy, Warnings, Empty, Blocked and Errors, plus pending duplicate-candidate pairs.',
+    caption: 'Diagnostics page — source health across every registered company source, and pending duplicate candidates awaiting human review.' },
+  { src: '/images/job-explorer/09-resumes-library-workspace.png', width: 1440, height: 900,
+    alt: 'Resumes Library tab: resume versions grouped by sector category, each with a per-skill evidence-strength breakdown.',
+    caption: 'Resumes Library — sector-positioned resume versions and their per-skill evidence strength.' },
+  { src: '/images/job-explorer/10-resume-keywords-match-distribution.png', width: 1440, height: 900,
+    alt: 'Resume & Keywords, Resume Match tab: a histogram of Resume Match scores across 6,965 jobs in the shared catalog.',
+    caption: 'Resume Match score distribution across the entire shared catalog — 6,965 jobs scored.' },
+  { src: '/images/job-explorer/11-mobile-home.png', width: 390, height: 844,
+    alt: 'The Home dashboard rendered at a 390px mobile viewport width, reflowed into a single column.',
+    caption: 'Home dashboard at a 390px mobile width. (Sanitized: the real company name was replaced and one personal data table was hidden.)' },
+];
+
+const jeShotHref = (i: number) => `#job-explorer-shot-${i}`;
+
 const jobExplorerStages = [
   {
     id: 'sources', label: 'Job sources', sublabel: 'Workday · Greenhouse · Lever · career sites',
@@ -44,6 +88,7 @@ const jobExplorerStages = [
     does: 'Each platform has its own adapter that knows how to list that board\u2019s postings.',
     out: 'A raw posting reference per source.',
     why: 'Different ATS platforms expose postings completely differently; one adapter per platform keeps that difference contained.',
+    screenshot: { href: jeShotHref(7), thumb: jobExplorerShots[7].src, alt: '' },
   },
   {
     id: 'fetch', label: 'Fetch', sublabel: 'one request/sec/host',
@@ -76,11 +121,13 @@ const jobExplorerStages = [
     in: 'Deduplicated job records.',
     does: 'Stores jobs and sightings in one person-independent catalog.',
     out: 'A queryable job catalog, shared across every person using the tool.',
+    screenshot: { href: jeShotHref(9), thumb: jobExplorerShots[9].src, alt: '' },
     why: 'Keeping discovery/storage person-independent is what lets the catalog be built once and reused by multiple people\u2019s own private matching, without ever mixing the two.',
   },
   {
     id: 'matching', label: 'Person-specific matching',
     in: 'A job from the shared catalog, plus one person\u2019s own private resume/skills data (never stored in the catalog itself).',
+    screenshot: { href: jeShotHref(5), thumb: jobExplorerShots[5].src, alt: '' },
     does: 'Computes role relevance, experience fit, salary fit, and an explainable Resume Match score \u2014 each shown with its own reason, never merged into one number.',
     out: 'A verdict and a score breakdown for that one person, for that one job.',
     why: 'A job catalog is shared; a person\u2019s fit for it never is \u2014 keeping matching strictly per-person is what keeps one person\u2019s private resume data from ever touching another\u2019s results.',
@@ -88,6 +135,7 @@ const jobExplorerStages = [
   {
     id: 'explore', label: 'Explore / Track',
     in: 'A scored, explained job.',
+    screenshot: { href: jeShotHref(6), thumb: jobExplorerShots[6].src, alt: '' },
     does: 'An optional local UI for browsing, shortlisting, and tracking an application\u2019s status over time.',
     out: 'A tracked pipeline: new \u2192 shortlisted \u2192 applied \u2192 interview \u2192 offer, etc.',
     why: 'Discovering and scoring a job is only useful if there\u2019s a durable place to act on the result.',
@@ -109,12 +157,26 @@ const jobExplorerSignals = [
 
 const jobExplorerCapNote = 'A missing required skill caps the score, however well everything else matches \u2014 the weighted sum answers "how well does everything align," and a separate check can still override it when something disqualifying is true.';
 
+// Phase 9 §3: the one genuine CycleMate screenshot available this session
+// (research/MANISH-CYCLEMATE-REAL-UI-AUDIT.md) — the login page, captured
+// from the real frontend running locally. The backend could not be started
+// safely (Docker daemon down, port 5432 already held by an unrelated
+// process), so the Dashboard/route-map are described from source only, not
+// screenshotted — see that report for why, and for what the real source
+// shows those screens contain.
+const cyclemateShots = [
+  { src: '/images/cyclemate/01-login.png', width: 1440, height: 900,
+    alt: "CycleMate's real login page: a cycling photo and tagline beside a 'Welcome Back' email/password form.",
+    caption: 'The real, running login page — genuine, unmodified, no personal data to sanitize.' },
+];
+
 const cyclemateStages = [
   {
     id: 'login', label: 'Sign in', sublabel: 'JWT',
     in: 'An email and password.',
     does: 'Spring Security validates the credentials and issues a signed JWT; every later request authenticates by presenting that token, with no server-side session kept.',
     out: 'A bearer token the client attaches to every later request.',
+    screenshot: { href: '#cyclemate-shot-0', thumb: cyclemateShots[0].src, alt: '' },
   },
   {
     id: 'route', label: 'Create / view a route',
@@ -219,18 +281,90 @@ public ResponseEntity<List<Route>> getUserRoutes(Principal principal) {
     <p class="card__source">{sourceLabel[project.data.sourceStatus]}</p>
 
     {project.slug === 'job-explorer' && (
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer-overview">
+        <h2 id="showcase-heading-job-explorer-overview">What it actually looks like, running</h2>
+        <VerificationBadge state="verified" label="Genuine screenshots from the real, running local instance — sanitized where noted" />
+        <p>
+          Job Explorer is a local-first tool that discovers jobs across several ATS platforms, scores each one
+          against a person's own resume evidence, and surfaces a single, explainable recommendation rather than a
+          dense table to sift through. Everything below was captured directly from the author's own running
+          instance, then sanitized to remove any personal job-search data before publication — see the captions for
+          exactly what was changed.
+        </p>
+        <figure class="showcase__hero">
+          <a href={jeShotHref(0)}>
+            <img src={jobExplorerShots[0].src} alt={jobExplorerShots[0].alt} width={jobExplorerShots[0].width} height={jobExplorerShots[0].height} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{jobExplorerShots[0].caption}</figcaption>
+        </figure>
+        <ul class="showcase__highlights">
+          <li><strong>One recommendation, not a table.</strong> The Home dashboard leads with a single "Next action," not a dashboard of charts to interpret.</li>
+          <li><strong>Every score explains itself.</strong> A Resume Match number always ships with its full component breakdown — required/preferred skills, evidence strength, profile checks.</li>
+          <li><strong>Three separate fit dimensions.</strong> Role relevance, experience fit and salary fit are each shown with their own reasoning, never merged into one verdict.</li>
+          <li><strong>A real discovery pipeline behind it.</strong> Workday, Greenhouse, Lever and employer career-site adapters feed one shared, deduplicated catalog — see the Diagnostics screen below for its live source-health counts.</li>
+        </ul>
+      </section>
+
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer-nextup">
+        <h2 id="showcase-heading-job-explorer-nextup">The "Next up" recommendation</h2>
+        <VerificationBadge state="verified" label="Genuine screenshot, sanitized" />
+        <p>
+          Every job the tool has scored gets the same card, whether it appears on the Home dashboard, the Jobs page,
+          or a job's own detail view (they're literally the same shared component rendering three times). Four
+          indicators appear together, and the real application always explains what each one means for that
+          specific job in a plain-language "why" line underneath — never just the raw numbers alone.
+        </p>
+        <figure class="showcase__hero">
+          <a href={jeShotHref(2)}>
+            <img src={jobExplorerShots[2].src} alt={jobExplorerShots[2].alt} width={jobExplorerShots[2].width} height={jobExplorerShots[2].height} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{jobExplorerShots[2].caption}</figcaption>
+        </figure>
+        <dl class="showcase__definitions">
+          <dt>Match</dt>
+          <dd>A 0–100 score measuring how well the chosen resume version's evidence aligns with this specific job description, across eight weighted components. It is explicitly <em>not</em> a hiring probability, an interview probability, or a judgment of candidate quality — it measures evidence alignment only, and a missing required skill caps it no matter how well everything else lines up.</dd>
+          <dt>Priority</dt>
+          <dd>A label (e.g. High priority / Good fit / Review / Low priority) built from role relevance, experience fit, salary fit, the Match score, location and freshness together — each reason listed individually, so the label is never a mystery number.</dd>
+          <dt>Role</dt>
+          <dd>Core, Adjacent, Non-target or Uncertain — how closely the job's title and description match the person's own target role families, decided from the posting's actual text, not inferred from the company.</dd>
+          <dt>Experience</dt>
+          <dd>Whether the person's stored years of experience falls below, within, or above the job's own stated range — shown as its own fact, separate from the Match score.</dd>
+        </dl>
+      </section>
+
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer-matching">
+        <h2 id="showcase-heading-job-explorer-matching">Explainable matching, down to the component</h2>
+        <VerificationBadge state="illustrative" />
+        <MatchingSignalsPanel signals={jobExplorerSignals} capNote={jobExplorerCapNote} />
+        <figure class="showcase__hero">
+          <a href={jeShotHref(5)}>
+            <img src={jobExplorerShots[5].src} alt={jobExplorerShots[5].alt} width={jobExplorerShots[5].width} height={jobExplorerShots[5].height} loading="lazy" decoding="async" />
+          </a>
+          <figcaption>{jobExplorerShots[5].caption}</figcaption>
+        </figure>
+      </section>
+
       <section class="showcase" aria-labelledby="showcase-heading-job-explorer">
         <h2 id="showcase-heading-job-explorer">How a job becomes a match</h2>
         <VerificationBadge state="illustrative" />
         <PipelineDiagram
           id="job-explorer"
-          caption="Paraphrased from the system's own documented module layout and source."
+          caption="Paraphrased from the system's own documented module layout and source. Four stages link to their real screen, further down this page."
           srSummary={jobExplorerSrSummary}
           stages={jobExplorerStages}
         />
-        <h3>Explainable matching</h3>
-        <MatchingSignalsPanel signals={jobExplorerSignals} capNote={jobExplorerCapNote} />
-        <h3>Two mechanisms, illustrated</h3>
+      </section>
+
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer-gallery">
+        <h2 id="showcase-heading-job-explorer-gallery">Real screens</h2>
+        <VerificationBadge state="verified" label="Genuine screenshots from the real, running local instance — sanitized where noted" />
+        <p>Click any screenshot to expand it. Use ← / → to move between them, and Escape to close.</p>
+        <ScreenshotGallery id="job-explorer" shots={jobExplorerShots} />
+      </section>
+
+      <section class="showcase" aria-labelledby="showcase-heading-job-explorer-code">
+        <h2 id="showcase-heading-job-explorer-code">Two mechanisms, illustrated</h2>
+        <VerificationBadge state="illustrative" />
         <CodePanel
           kind="illustrative"
           caption="Paraphrases the real job-identity rule described in the Technical challenges section above. The actual module is private pending its pre-publication review, so no file path is shown."
@@ -245,6 +379,20 @@ public ResponseEntity<List<Route>> getUserRoutes(Principal principal) {
     )}
 
     {project.slug === 'cyclemate' && (
+      <section class="showcase" aria-labelledby="showcase-heading-cyclemate-gallery">
+        <h2 id="showcase-heading-cyclemate-gallery">Real screen</h2>
+        <VerificationBadge state="verified" label="Genuine screenshot from the real app, running locally" />
+        <ScreenshotGallery id="cyclemate" shots={cyclemateShots} />
+        <p class="showcase__note">
+          Only the login page is shown as a genuine screenshot. The Dashboard, route map and ride-logging screens
+          are real, working code (confirmed by reading the source directly — see the Dashboard/RouteManager/
+          RouteMap components, and the pipeline below) but reaching them needs a running backend and a real
+          account; starting the backend locally this session would have meant connecting to an already-occupied
+          database port with an unknown, unrelated process behind it, which wasn't a safe thing to do. Rather than
+          fabricate a logged-in screen, that limitation is reported here instead.
+        </p>
+      </section>
+
       <section class="showcase" aria-labelledby="showcase-heading-cyclemate">
         <h2 id="showcase-heading-cyclemate">What CycleMate actually does</h2>
         <VerificationBadge state="verified" />
