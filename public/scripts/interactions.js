@@ -16,7 +16,27 @@
       var pct = scrollable > 0 ? (doc.scrollTop / scrollable) * 100 : 0;
       progress.style.width = pct + '%';
     };
-    document.addEventListener('scroll', updateProgress, { passive: true });
+    // Coalesced to one update per animation frame: a bare `scroll` listener
+    // fires far more often than the screen repaints (a trackpad fling can
+    // dispatch dozens of events per frame), and each call here forces a
+    // layout read (scrollHeight/clientHeight/scrollTop) before its style
+    // write — running that on every event is what produced the scroll
+    // stutter noticed on long pages. The `ticking` flag drops every event
+    // that arrives before the next frame instead of queuing them up.
+    var progressTicking = false;
+    document.addEventListener(
+      'scroll',
+      function () {
+        if (!progressTicking) {
+          window.requestAnimationFrame(function () {
+            updateProgress();
+            progressTicking = false;
+          });
+          progressTicking = true;
+        }
+      },
+      { passive: true }
+    );
     window.addEventListener('resize', updateProgress);
     updateProgress();
   }

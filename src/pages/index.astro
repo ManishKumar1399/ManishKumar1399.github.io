@@ -25,11 +25,15 @@ const PROJECT_CATEGORY: Record<string, string> = {
 // always had, now marked per-skill since a function group can mix tiers.
 // No skill-level percentage or proficiency meter is used anywhere — pill
 // tinting is categorical (strongest evidence vs. everything else), not a score.
+// AlloyDB added 2026-12-17 at the author's own request (GCP-managed
+// PostgreSQL-compatible database) — the only item from that request not
+// already present; every other name given (NATS, GCP, Kafka, gRPC, Argo CD,
+// Grafana) was already listed below.
 const EMPHASIS_SKILLS = new Set(['Java', 'Spring Boot', 'Microservices', 'Distributed Systems', 'gRPC', 'Kafka', 'Spark Streaming', 'Elasticsearch']);
 const skillTiers = [
   { label: 'Backend Engineering', glyph: 'core' as const, skills: ['Java', 'Spring Boot', 'REST APIs', 'JWT', 'JUnit', 'Maven', 'Git', 'Agile/Scrum'] },
   { label: 'Distributed Systems & Messaging', glyph: 'strong' as const, skills: ['Microservices', 'Distributed Systems', 'gRPC', 'Kafka', 'Spark Streaming', 'Event-Driven Architecture', 'CQRS', 'Change Data Capture', 'Debezium', 'NATS JetStream'] },
-  { label: 'Databases & Data', glyph: 'supporting' as const, skills: ['PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch', 'JDBC'] },
+  { label: 'Databases & Data', glyph: 'supporting' as const, skills: ['PostgreSQL', 'MySQL', 'Redis', 'Elasticsearch', 'JDBC', 'AlloyDB'] },
   { label: 'Cloud & Infrastructure', glyph: 'cloud' as const, skills: ['AWS (EC2, S3, RDS)', 'GCP', 'Kubernetes', 'Helm', 'Argo CD', 'Docker'] },
   { label: 'Engineering Tools', glyph: 'project' as const, skills: ['CI/CD', 'Jenkins', 'GitLab CI/CD', 'Splunk', 'Grafana', 'Kibana', 'JavaScript', 'React', 'Go'] },
 ];
